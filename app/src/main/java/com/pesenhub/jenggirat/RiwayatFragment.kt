@@ -129,7 +129,7 @@ class RiwayatFragment : Fragment() {
 
                     map["id_pesanan"] = id
                     map["nama_pelanggan"] = nama
-                    map["hp_pelanggan"] = hp
+                    map["hp_pelanggan"] = AesCryptoHelper.decryptIfEncrypted(hp)
                     map["detail_item"] = menu
                     map["metode_bayar"] = metode
                     map["total_bayar"] = total

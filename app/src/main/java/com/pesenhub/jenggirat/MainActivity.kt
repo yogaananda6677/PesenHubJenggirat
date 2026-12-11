@@ -450,7 +450,9 @@ class MainActivity : AppCompatActivity() {
                 getSharedPreferences("UserSession", Context.MODE_PRIVATE).edit().clear().apply()
                 auth.signOut()
                 Toast.makeText(this, "Logout berhasil", Toast.LENGTH_SHORT).show()
-                val intent = Intent(this, LoginActivity::class.java)
+                val intent = Intent(this, CustomerHomeActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                }
                 startActivity(intent)
                 finish()
                 true

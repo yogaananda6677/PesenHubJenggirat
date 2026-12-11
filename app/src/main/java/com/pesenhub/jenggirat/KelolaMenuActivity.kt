@@ -8,16 +8,14 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ListenerRegistration
 import com.pesenhub.jenggirat.databinding.ActivityKelolaMenuBinding
+import kotlinx.coroutines.launch
 
 class KelolaMenuActivity : AppCompatActivity() {
 
     lateinit var b: ActivityKelolaMenuBinding
-    lateinit var dbFirestore: FirebaseFirestore
-    private var menuListener: ListenerRegistration? = null
 
     private val listSemuaMenu = ArrayList<MenuKelolaModel>()
     private var kategoriTerpilih = "Semua"
@@ -28,8 +26,6 @@ class KelolaMenuActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityKelolaMenuBinding.inflate(layoutInflater)
         setContentView(b.root)
-
-        dbFirestore = FirebaseFirestore.getInstance()
 
         b.toolbarKelolaMenu.setNavigationOnClickListener {
             finish()
@@ -81,8 +77,13 @@ class KelolaMenuActivity : AppCompatActivity() {
         // Chips Kategori
         setupFilterChips()
 
-        // Muat Data Realtime dari Firestore
-        muatDataFirestore()
+        // Muat Data Master Menu dari Laravel MySQL (Coroutine)
+        muatDataMySQL()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        muatDataMySQL()
     }
 
     private fun setupFilterChips() {
@@ -114,61 +115,24 @@ class KelolaMenuActivity : AppCompatActivity() {
         }
     }
 
-    private fun muatDataFirestore() {
+    private fun muatDataMySQL() {
         b.pbKelolaMenu.visibility = View.VISIBLE
-
-        menuListener = dbFirestore.collection("menus")
-            .addSnapshotListener { snapshot, e ->
-                b.pbKelolaMenu.visibility = View.GONE
-
-                if (e != null) {
-                    Toast.makeText(this, "Gagal memuat menu Firestore: ${e.message}", Toast.LENGTH_SHORT).show()
-                    return@addSnapshotListener
-                }
-
+        lifecycleScope.launch {
+            try {
+                val menus = MenuApiHelper.fetchMenus(this@KelolaMenuActivity)
                 listSemuaMenu.clear()
-                if (snapshot != null && !snapshot.isEmpty) {
-                    for (doc in snapshot.documents) {
-                        val sku = doc.getString("sku") ?: doc.id
-                        val name = doc.getString("name") ?: "Menu"
-                        val category = doc.getString("category") ?: "Martabak Telur"
-                        val description = doc.getString("description") ?: ""
-                        val price = doc.getLong("price") ?: 0L
-                        val hpp = doc.getLong("hppAmount") ?: 0L
-                        val available = doc.getBoolean("available") ?: true
-                        val imageUrl = doc.getString("imageUrl") ?: "default_food_icon"
-
-                        // Map channel prices
-                        val rawChannels = doc.get("channelPrices") as? Map<*, *>
-                        val channelMap = mutableMapOf<String, Long>()
-                        if (rawChannels != null) {
-                            for ((k, v) in rawChannels) {
-                                val amount = (v as? Number)?.toLong() ?: price
-                                channelMap[k.toString().uppercase()] = amount
-                            }
-                        }
-                        if (!channelMap.containsKey("OFFLINE")) channelMap["OFFLINE"] = price
-                        if (!channelMap.containsKey("CUSTOMER_WEB")) channelMap["CUSTOMER_WEB"] = price
-
-                        listSemuaMenu.add(
-                            MenuKelolaModel(
-                                id = doc.id,
-                                sku = sku,
-                                name = name,
-                                category = category,
-                                description = description,
-                                price = price,
-                                hppAmount = hpp,
-                                available = available,
-                                imageUrl = imageUrl,
-                                channelPrices = channelMap
-                            )
-                        )
-                    }
-                }
-
+                listSemuaMenu.addAll(menus)
                 filterDanTampilkan()
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@KelolaMenuActivity,
+                    "Gagal memuat menu MySQL: ${e.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } finally {
+                b.pbKelolaMenu.visibility = View.GONE
             }
+        }
     }
 
     private fun filterDanTampilkan() {
@@ -202,40 +166,54 @@ class KelolaMenuActivity : AppCompatActivity() {
     }
 
     private fun toggleKetersediaan(menu: MenuKelolaModel, isAvailable: Boolean) {
-        val docId = menu.sku.ifEmpty { menu.id }
-        dbFirestore.collection("menus").document(docId)
-            .update("available", isAvailable)
-            .addOnSuccessListener {
-                val statusText = if (isAvailable) "Tersedia" else "Habis"
-                Toast.makeText(this, "Status '${menu.name}' diubah ke: $statusText", Toast.LENGTH_SHORT).show()
-            }
-            .addOnFailureListener { e ->
-                Toast.makeText(this, "Gagal mengubah status: ${e.message}", Toast.LENGTH_SHORT).show()
-                // Refresh list jika gagal
+        val sku = menu.sku.ifEmpty { menu.id }
+        lifecycleScope.launch {
+            try {
+                val ok = MenuApiHelper.toggleAvailability(this@KelolaMenuActivity, sku, isAvailable)
+                if (ok) {
+                    val statusText = if (isAvailable) "Tersedia" else "Habis"
+                    Toast.makeText(
+                        this@KelolaMenuActivity,
+                        "Status '${menu.name}' diubah ke: $statusText",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    muatDataMySQL()
+                } else {
+                    Toast.makeText(this@KelolaMenuActivity, "Gagal mengubah status menu", Toast.LENGTH_SHORT).show()
+                    filterDanTampilkan()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@KelolaMenuActivity, "Gagal mengubah status: ${e.message}", Toast.LENGTH_SHORT).show()
                 filterDanTampilkan()
             }
+        }
     }
 
     private fun konfirmasiHapus(menu: MenuKelolaModel) {
         AlertDialog.Builder(this)
             .setTitle("Hapus Menu")
-            .setMessage("Yakin ingin menghapus menu '${menu.name}' (${menu.sku}) dari katalog Firestore?")
+            .setMessage("Yakin ingin menghapus menu '${menu.name}' (${menu.sku}) dari katalog MySQL?")
             .setPositiveButton("Hapus") { _, _ ->
-                val docId = menu.sku.ifEmpty { menu.id }
-                dbFirestore.collection("menus").document(docId).delete()
-                    .addOnSuccessListener {
-                        Toast.makeText(this, "Menu '${menu.name}' berhasil dihapus dari Cloud Firestore!", Toast.LENGTH_SHORT).show()
+                val sku = menu.sku.ifEmpty { menu.id }
+                lifecycleScope.launch {
+                    try {
+                        val ok = MenuApiHelper.deleteMenu(this@KelolaMenuActivity, sku)
+                        if (ok) {
+                            Toast.makeText(
+                                this@KelolaMenuActivity,
+                                "Menu '${menu.name}' berhasil dihapus dari MySQL!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            muatDataMySQL()
+                        } else {
+                            Toast.makeText(this@KelolaMenuActivity, "Gagal menghapus menu", Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Exception) {
+                        Toast.makeText(this@KelolaMenuActivity, "Gagal menghapus: ${e.message}", Toast.LENGTH_SHORT).show()
                     }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(this, "Gagal menghapus: ${e.message}", Toast.LENGTH_SHORT).show()
-                    }
+                }
             }
             .setNegativeButton("Batal", null)
             .show()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        menuListener?.remove()
     }
 }

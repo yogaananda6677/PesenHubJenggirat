@@ -10,14 +10,14 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.firestore.FirebaseFirestore
+import androidx.lifecycle.lifecycleScope
 import com.pesenhub.jenggirat.databinding.ActivityUploadMenuBinding
+import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 
 class UploadMenuActivity : AppCompatActivity() {
 
     lateinit var b: ActivityUploadMenuBinding
-    lateinit var dbFirestore: FirebaseFirestore
 
     private var fotoBitmap: Bitmap? = null
     val listKategori = arrayOf("Martabak Telur", "Terang Bulan", "Minuman")
@@ -56,8 +56,6 @@ class UploadMenuActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityUploadMenuBinding.inflate(layoutInflater)
         setContentView(b.root)
-
-        dbFirestore = FirebaseFirestore.getInstance()
 
         // 1. Setup Spinner Kategori
         val adapterSpinner = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listKategori)
@@ -113,35 +111,46 @@ class UploadMenuActivity : AppCompatActivity() {
         if (imageBytes != null) {
             SupabaseStorageHelper.uploadMenuImage("$idMenu.jpg", imageBytes) { success, publicUrl, error ->
                 val finalImageUrl = if (success && publicUrl != null) publicUrl else "default_food_icon"
-                b.txStatusUpload.text = if (success) "Foto terunggah ke Supabase! Menyimpan ke Firestore..." else "Supabase: $error"
-                simpanMenuKeFirestore(idMenu, nama, kategori, harga, finalImageUrl)
+                b.txStatusUpload.text = if (success) "Foto terunggah ke Supabase! Menyimpan ke MySQL..." else "Supabase: $error"
+                simpanMenuKeMySQL(idMenu, nama, kategori, harga, finalImageUrl)
             }
         } else {
-            simpanMenuKeFirestore(idMenu, nama, kategori, harga, "default_food_icon")
+            simpanMenuKeMySQL(idMenu, nama, kategori, harga, "default_food_icon")
         }
     }
 
-    private fun simpanMenuKeFirestore(idMenu: String, nama: String, kategori: String, harga: Int, imageUrl: String) {
-        val dataMenu = hashMapOf(
-            "name" to nama,
-            "category" to kategori,
-            "price" to harga.toLong(),
-            "available" to true,
-            "imageUrl" to imageUrl,
-            "storageProvider" to if (imageUrl.startsWith("http")) "Supabase" else "Local",
-            "createdAt" to com.google.firebase.Timestamp.now()
+    private fun simpanMenuKeMySQL(idMenu: String, nama: String, kategori: String, harga: Int, imageUrl: String) {
+        val hargaLong = harga.toLong()
+        val menuModel = MenuKelolaModel(
+            id = idMenu,
+            sku = idMenu,
+            name = nama,
+            category = kategori,
+            description = "",
+            price = hargaLong,
+            hppAmount = 0L,
+            available = true,
+            imageUrl = imageUrl,
+            channelPrices = mapOf(
+                "OFFLINE" to hargaLong,
+                "CUSTOMER_WEB" to hargaLong
+            )
         )
 
-        dbFirestore.collection("menus").document(idMenu)
-            .set(dataMenu)
-            .addOnSuccessListener {
-                Toast.makeText(this, "Menu '$nama' berhasil diunggah dengan Supabase Storage!", Toast.LENGTH_LONG).show()
+        lifecycleScope.launch {
+            try {
+                MenuApiHelper.saveMenu(this@UploadMenuActivity, menuModel, isEdit = false)
+                Toast.makeText(
+                    this@UploadMenuActivity,
+                    "Menu '$nama' berhasil diunggah (Supabase + MySQL)!",
+                    Toast.LENGTH_LONG
+                ).show()
                 finish()
-            }
-            .addOnFailureListener { e ->
+            } catch (e: Exception) {
                 b.btnSimpanMenu.isEnabled = true
-                Toast.makeText(this, "Gagal menyimpan menu: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@UploadMenuActivity, "Gagal menyimpan menu: ${e.message}", Toast.LENGTH_SHORT).show()
                 b.txStatusUpload.text = "Gagal menyimpan: ${e.message}"
             }
+        }
     }
 }

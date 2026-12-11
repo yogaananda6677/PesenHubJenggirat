@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F172A">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarAi"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/primary"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:navigationIconTint="@color/white"
+        app:title="Asisten AI &amp; Best Seller"
+        app:titleTextColor="@color/white" />
+
+    <EditText
+        android:id="@+id/edPertanyaan"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="8dp"
+        android:gravity="start|top"
+        android:hint="Tanya rekomendasi menu best seller..."
+        android:inputType="textMultiLine"
+        android:textColor="#FFFDE7"
+        android:textColorHint="#94A3B8"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toStartOf="@id/btnKirimPertanyaan"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarAi" />
+
+    <Button
+        android:id="@+id/btnKirimPertanyaan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:backgroundTint="@color/primary"
+        android:text="Kirim"
+        android:textColor="@color/white"
+        app:layout_constraintBottom_toBottomOf="@id/edPertanyaan"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/edPertanyaan" />
+
+    <Button
+        android:id="@+id/btnQuickBestSeller"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="6dp"
+        android:text="Rekomendasi Best Seller Hari Ini"
+        android:textColor="#FDBA74"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/edPertanyaan"
+        app:strokeColor="@color/primary" />
+
+    <ScrollView
+        android:id="@+id/scView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_margin="8dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnQuickBestSeller">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/txResponse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Silakan tanyakan rekomendasi menu martabak &amp; terang bulan favorit di Jenggirat!"
+                android:textColor="#FFF8E1"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

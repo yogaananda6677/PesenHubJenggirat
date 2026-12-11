@@ -17,7 +17,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.coroutines.launch
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.Timestamp
@@ -212,43 +214,49 @@ class KasirFragment : Fragment() {
     }
 
     private fun muatMenuDariFirestore() {
-        dbFirestore.collection("menus")
-            .addSnapshotListener { snapshot, _ ->
-                listSemuaMenu.clear()
-
-                if (snapshot != null && !snapshot.isEmpty) {
-                    for (doc in snapshot.documents) {
-                        val nama = doc.getString("name") ?: "Menu"
-                        val harga = (doc.getLong("price") ?: 0L).toInt()
-                        val kategori = doc.getString("category") ?: "Martabak Telur"
-                        val imageUrl = doc.getString("imageUrl") ?: ""
-                        listSemuaMenu.add(MenuModel(nama, harga, kategori, imageUrl))
-                    }
+        viewLifecycleOwner.lifecycleScope.launch {
+            listSemuaMenu.clear()
+            try {
+                val menus = MenuApiHelper.fetchMenus(requireContext(), onlyAvailable = true)
+                for (m in menus) {
+                    listSemuaMenu.add(
+                        MenuModel(
+                            nama = m.name,
+                            harga = m.priceForChannel("OFFLINE").toInt(),
+                            kategori = m.category,
+                            imageUrl = m.imageUrl
+                        )
+                    )
                 }
+            } catch (_: Exception) {
+                // Fallback ke katalog lokal jika Laravel API belum terjangkau
+            }
 
-                // Jika Firestore menus belum diisi, sediakan katalog otentik Jenggirat Kediri
-                if (listSemuaMenu.isEmpty()) {
-                    listSemuaMenu.add(MenuModel("Martabak Sosis/Jamur Biasa", 20000, "Martabak Telur"))
-                    listSemuaMenu.add(MenuModel("Martabak Sosis/Jamur Spesial", 30000, "Martabak Telur"))
-                    listSemuaMenu.add(MenuModel("Martabak Daging Ayam Biasa", 25000, "Martabak Telur"))
-                    listSemuaMenu.add(MenuModel("Martabak Daging Ayam Spesial", 35000, "Martabak Telur"))
-                    listSemuaMenu.add(MenuModel("Martabak Daging Sapi Biasa", 30000, "Martabak Telur"))
-                    listSemuaMenu.add(MenuModel("Martabak Daging Sapi Spesial", 40000, "Martabak Telur"))
-                    listSemuaMenu.add(MenuModel("Martabak Daging Sapi Istimewa", 50000, "Martabak Telur"))
-                    listSemuaMenu.add(MenuModel("Martabak Mozarella 1 Isian", 50000, "Martabak Telur"))
-                    listSemuaMenu.add(MenuModel("Martabak Mozarella Mix 2", 55000, "Martabak Telur"))
-                    listSemuaMenu.add(MenuModel("Terang Bulan 1 Toping Biasa", 18000, "Terang Bulan"))
-                    listSemuaMenu.add(MenuModel("Terang Bulan 1 Toping Besar", 25000, "Terang Bulan"))
-                    listSemuaMenu.add(MenuModel("Terang Bulan 2 Toping Biasa", 23000, "Terang Bulan"))
-                    listSemuaMenu.add(MenuModel("Terang Bulan 2 Toping Besar", 30000, "Terang Bulan"))
-                    listSemuaMenu.add(MenuModel("Terang Bulan Cut Pizza All In One", 45000, "Terang Bulan"))
-                    listSemuaMenu.add(MenuModel("Es Teh Manis Jumbo", 5000, "Minuman"))
-                    listSemuaMenu.add(MenuModel("Es Jeruk Peras", 7000, "Minuman"))
-                }
+            // Jika API MySQL belum diisi / offline, sediakan katalog otentik Jenggirat Kediri
+            if (listSemuaMenu.isEmpty()) {
+                listSemuaMenu.add(MenuModel("Martabak Sosis/Jamur Biasa", 20000, "Martabak Telur"))
+                listSemuaMenu.add(MenuModel("Martabak Sosis/Jamur Spesial", 30000, "Martabak Telur"))
+                listSemuaMenu.add(MenuModel("Martabak Daging Ayam Biasa", 25000, "Martabak Telur"))
+                listSemuaMenu.add(MenuModel("Martabak Daging Ayam Spesial", 35000, "Martabak Telur"))
+                listSemuaMenu.add(MenuModel("Martabak Daging Sapi Biasa", 30000, "Martabak Telur"))
+                listSemuaMenu.add(MenuModel("Martabak Daging Sapi Spesial", 40000, "Martabak Telur"))
+                listSemuaMenu.add(MenuModel("Martabak Daging Sapi Istimewa", 50000, "Martabak Telur"))
+                listSemuaMenu.add(MenuModel("Martabak Mozarella 1 Isian", 50000, "Martabak Telur"))
+                listSemuaMenu.add(MenuModel("Martabak Mozarella Mix 2", 55000, "Martabak Telur"))
+                listSemuaMenu.add(MenuModel("Terang Bulan 1 Toping Biasa", 18000, "Terang Bulan"))
+                listSemuaMenu.add(MenuModel("Terang Bulan 1 Toping Besar", 25000, "Terang Bulan"))
+                listSemuaMenu.add(MenuModel("Terang Bulan 2 Toping Biasa", 23000, "Terang Bulan"))
+                listSemuaMenu.add(MenuModel("Terang Bulan 2 Toping Besar", 30000, "Terang Bulan"))
+                listSemuaMenu.add(MenuModel("Terang Bulan Cut Pizza All In One", 45000, "Terang Bulan"))
+                listSemuaMenu.add(MenuModel("Es Teh Manis Jumbo", 5000, "Minuman"))
+                listSemuaMenu.add(MenuModel("Es Jeruk Peras", 7000, "Minuman"))
+            }
 
+            if (isAdded) {
                 filterDanTampilkanMenu()
                 setupAutoCompleteSuggestions()
             }
+        }
     }
 
     private fun setupAutoCompleteSuggestions() {
@@ -640,17 +648,18 @@ class KasirFragment : Fragment() {
                 )
             }
 
+            val notesRaw = if (catatan.isNotEmpty()) "$catatan (Siap: $estimasiJamAmbil)" else "(Siap: $estimasiJamAmbil)"
             val dataFirestore = hashMapOf(
                 "orderNumber" to idPesanan,
                 "customerName" to nama,
-                "customerPhone" to hp,
+                "customerPhone" to AesCryptoHelper.encrypt(hp),
                 "menuItem" to detailItem,
                 "detailItem" to detailItem,
                 "items" to itemsFirestore,
                 "totalItems" to listKeranjang.sumOf { it.qty },
                 "paymentMethod" to metodeBayarTerpilih,
                 "total" to total,
-                "notes" to if (catatan.isNotEmpty()) "$catatan (Siap: $estimasiJamAmbil)" else "(Siap: $estimasiJamAmbil)",
+                "notes" to AesCryptoHelper.encrypt(notesRaw),
                 "status" to "PENDING",
                 "source" to "CASHIER",
                 "branchName" to "Jenggirat Kediri",

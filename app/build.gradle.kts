@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.gms.google-services")
 }
+
+val localProperties = Properties().apply {
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        load(localPropertiesFile.inputStream())
+    }
+}
+val geminiApiKey = localProperties.getProperty("GEMINI_AI_KEY") ?: ""
+val aesSecretKey = localProperties.getProperty("AES_SECRET_KEY") ?: "JenggiratAES2026"
 
 android {
     namespace = "com.pesenhub.jenggirat"
@@ -15,11 +26,14 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "GEMINI_AI_KEY", "\"$geminiApiKey\"")
+        buildConfigField("String", "AES_SECRET_KEY", "\"$aesSecretKey\"")
     }
 
     buildFeatures {
         viewBinding = true
         dataBinding = true
+        buildConfig = true
     }
 
     buildTypes {
@@ -49,23 +63,28 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.constraintlayout:constraintlayout:2.2.0")
 
-    // Kotlin Coroutines & Lifecycle (Modul 12: Threads & Coroutines)
+    // Kotlin Coroutines & Lifecycle (Modul 12 & Modul 15 ViewModel)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
 
-    // Firebase BoM (Firestore, Auth, Messaging, In-App)
+    // Firebase BoM (Firestore, Auth, Messaging — transaksi & auth)
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.firebase:firebase-auth-ktx")
     implementation("com.google.firebase:firebase-messaging-ktx")
-    implementation("com.google.firebase:firebase-inappmessaging-display-ktx")
+
+    // Gemini AI & Markdown Renderer (Modul 15)
+    implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
+    implementation("io.noties.markwon:core:4.6.2")
 
     // Volley (Bab 09 & Checklist #19)
     implementation("com.android.volley:volley:1.2.1")
 
-    // OSMdroid (OpenStreetMaps Bab 13 PM & Checklist #22)
+    // OSMdroid & OSMBonusPack (OpenStreetMaps Lanjut Modul 09)
     implementation("org.osmdroid:osmdroid-android:6.1.18")
+    implementation("com.github.MKergall:osmbonuspack:6.9.0")
 
     // QR Code ZXing (Bab 10 PM & Checklist #25)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")

@@ -340,7 +340,8 @@ class AntrianFragment : Fragment() {
     private fun arsipKeSQLite(order: Map<String, Any?>, docId: String) {
         val idPesanan = (order["orderNumber"] ?: docId).toString()
         val nama = order["customerName"]?.toString() ?: "-"
-        val hp = order["customerPhone"]?.toString() ?: "-"
+        val hpRaw = AesCryptoHelper.decryptIfEncrypted(order["customerPhone"]?.toString() ?: "-")
+        val hpEncrypted = AesCryptoHelper.encrypt(hpRaw)
         val menu = (order["menuItem"] ?: order["detailItem"])?.toString() ?: "-"
         val metode = order["paymentMethod"]?.toString() ?: "Tunai"
         val total = (order["total"] as? Number)?.toLong() ?: 0L
@@ -353,7 +354,7 @@ class AntrianFragment : Fragment() {
                     "values (?, ?, ?, ?, ?, ?, ?, ?)"
             dbLocal.execSQL(
                 sqlInsert,
-                arrayOf(idPesanan, nama, hp, menu, metode, total, "COMPLETED", waktuSelesai)
+                arrayOf(idPesanan, nama, hpEncrypted, menu, metode, total, "COMPLETED", waktuSelesai)
             )
             if (isAdded) {
                 Toast.makeText(

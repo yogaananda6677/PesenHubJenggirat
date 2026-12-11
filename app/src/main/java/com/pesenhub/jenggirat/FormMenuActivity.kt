@@ -11,16 +11,15 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.FirebaseFirestore
+import androidx.lifecycle.lifecycleScope
 import com.pesenhub.jenggirat.databinding.ActivityFormMenuBinding
+import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import kotlin.math.roundToLong
 
 class FormMenuActivity : AppCompatActivity() {
 
     lateinit var b: ActivityFormMenuBinding
-    lateinit var dbFirestore: FirebaseFirestore
 
     private var isEditMode = false
     private var originalSku = ""
@@ -60,8 +59,6 @@ class FormMenuActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityFormMenuBinding.inflate(layoutInflater)
         setContentView(b.root)
-
-        dbFirestore = FirebaseFirestore.getInstance()
 
         // Setup Spinner Kategori
         val adapterSpinner = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listKategori)
@@ -206,14 +203,14 @@ class FormMenuActivity : AppCompatActivity() {
                 if (!success) {
                     Toast.makeText(this, "Supabase: $error, tetap menyimpan data menu.", Toast.LENGTH_SHORT).show()
                 }
-                simpanDataMenuKeFirestore(sku, nama, kategori, deskripsi, pOffline, hpp, isAvailable, finalImageUrl, channelMap)
+                simpanDataMenuKeMySQL(sku, nama, kategori, deskripsi, pOffline, hpp, isAvailable, finalImageUrl, channelMap)
             }
         } else {
-            simpanDataMenuKeFirestore(sku, nama, kategori, deskripsi, pOffline, hpp, isAvailable, existingImageUrl, channelMap)
+            simpanDataMenuKeMySQL(sku, nama, kategori, deskripsi, pOffline, hpp, isAvailable, existingImageUrl, channelMap)
         }
     }
 
-    private fun simpanDataMenuKeFirestore(
+    private fun simpanDataMenuKeMySQL(
         sku: String,
         nama: String,
         kategori: String,
@@ -224,37 +221,40 @@ class FormMenuActivity : AppCompatActivity() {
         imageUrl: String,
         channelMap: HashMap<String, Long>
     ) {
-        b.btnSimpanMenuForm.text = "Menyimpan ke Cloud Firestore..."
+        b.btnSimpanMenuForm.text = "Menyimpan ke Laravel MySQL..."
 
-        val dataFirestore = hashMapOf(
-            "sku" to sku,
-            "name" to nama,
-            "category" to kategori,
-            "description" to deskripsi,
-            "price" to pOffline,
-            "hppAmount" to hpp,
-            "available" to isAvailable,
-            "imageUrl" to imageUrl,
-            "storageProvider" to if (imageUrl.startsWith("http")) "Supabase" else "Local",
-            "channelPrices" to channelMap,
-            "updatedAt" to Timestamp.now()
+        val menuModel = MenuKelolaModel(
+            id = sku,
+            sku = sku,
+            name = nama,
+            category = kategori,
+            description = deskripsi,
+            price = pOffline,
+            hppAmount = hpp,
+            available = isAvailable,
+            imageUrl = imageUrl,
+            channelPrices = channelMap
         )
 
-        if (!isEditMode) {
-            dataFirestore["createdAt"] = Timestamp.now()
-        }
-
-        dbFirestore.collection("menus").document(sku)
-            .set(dataFirestore)
-            .addOnSuccessListener {
+        lifecycleScope.launch {
+            try {
+                MenuApiHelper.saveMenu(this@FormMenuActivity, menuModel, isEditMode)
                 val aksi = if (isEditMode) "diperbarui" else "ditambahkan"
-                Toast.makeText(this, "Menu '$nama' ($sku) berhasil $aksi di Cloud Firestore!", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this@FormMenuActivity,
+                    "Menu '$nama' ($sku) berhasil $aksi di MySQL!",
+                    Toast.LENGTH_LONG
+                ).show()
                 finish()
-            }
-            .addOnFailureListener { e ->
+            } catch (e: Exception) {
                 b.btnSimpanMenuForm.isEnabled = true
                 b.btnSimpanMenuForm.text = "Simpan Menu & Multi-Channel"
-                Toast.makeText(this, "Gagal menyimpan ke Firestore: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@FormMenuActivity,
+                    "Gagal menyimpan ke MySQL: ${e.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
+        }
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\MenuApiController;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,15 @@ use Illuminate\Support\Facades\Route;
 | API Routes - PesenHub Jenggirat
 |--------------------------------------------------------------------------
 */
+
+// Master Data Menu (MySQL) untuk Android (Modul 1 & Modul 12 Coroutines)
+Route::prefix('menus')->group(function () {
+    Route::get('/', [MenuApiController::class, 'index']);
+    Route::post('/', [MenuApiController::class, 'store']);
+    Route::put('/{sku}', [MenuApiController::class, 'update']);
+    Route::patch('/{sku}/availability', [MenuApiController::class, 'toggleAvailability']);
+    Route::delete('/{sku}', [MenuApiController::class, 'destroy']);
+});
 
 // Check status pesanan realtime
 Route::get('/pesanan/{orderNumber}/status', [CustomerOrderController::class, 'checkStatus']);

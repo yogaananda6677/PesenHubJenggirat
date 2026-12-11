@@ -31,14 +31,18 @@ class OrderDetailActivity : AppCompatActivity() {
         val docId = intent.getStringExtra("EXTRA_DOC_ID") ?: intent.getStringExtra("EXTRA_ORDER_NUMBER") ?: "ORD-DEMO"
         val orderNumber = intent.getStringExtra("EXTRA_ORDER_NUMBER") ?: docId
         val customerName = intent.getStringExtra("EXTRA_CUSTOMER_NAME") ?: "-"
-        val customerPhone = intent.getStringExtra("EXTRA_CUSTOMER_PHONE") ?: "-"
+        val customerPhone = AesCryptoHelper.decryptIfEncrypted(
+            intent.getStringExtra("EXTRA_CUSTOMER_PHONE") ?: "-"
+        )
         val menuItem = intent.getStringExtra("EXTRA_MENU_ITEM") ?: "-"
         val paymentMethod = intent.getStringExtra("EXTRA_PAYMENT_METHOD") ?: "Tunai"
         val total = intent.getIntExtra("EXTRA_TOTAL", 0)
         currentStatus = intent.getStringExtra("EXTRA_STATUS") ?: "PENDING"
         val source = intent.getStringExtra("EXTRA_SOURCE") ?: "CASHIER"
         currentBarcodeUrl = intent.getStringExtra("EXTRA_BARCODE_URL") ?: ""
-        val notes = intent.getStringExtra("EXTRA_NOTES") ?: "-"
+        val notes = AesCryptoHelper.decryptIfEncrypted(
+            intent.getStringExtra("EXTRA_NOTES") ?: "-"
+        )
 
         b.txOrderNumber.text = "No. Pesanan: #$orderNumber"
         b.txCustomerName.text = "Pelanggan: $customerName"
@@ -207,7 +211,16 @@ class OrderDetailActivity : AppCompatActivity() {
                             "values (?, ?, ?, ?, ?, ?, ?, ?)"
                     dbHelper.writableDatabase.execSQL(
                         sqlInsert,
-                        arrayOf(orderNumber, customerName, customerPhone, menuItem, paymentMethod, total.toLong(), "COMPLETED", waktuSelesai)
+                        arrayOf(
+                            orderNumber,
+                            customerName,
+                            AesCryptoHelper.encrypt(customerPhone),
+                            menuItem,
+                            paymentMethod,
+                            total.toLong(),
+                            "COMPLETED",
+                            waktuSelesai
+                        )
                     )
                 } catch (e: Exception) {
                     e.printStackTrace()

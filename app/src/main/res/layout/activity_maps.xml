@@ -28,31 +28,86 @@
             android:textColor="@color/white" />
     </LinearLayout>
 
-    <!-- Tombol Kontrol GPS & Outlet -->
+    <!-- Pencarian Lokasi Tujuan (Geocoder + Routing Modul 09) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:background="@color/surface"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="8dp">
+
+        <EditText
+            android:id="@+id/edTujuan"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Cari lokasi tujuan (mis: Simpang Lima Gumul)"
+            android:inputType="text"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnCari"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="Cari"
+            android:backgroundTint="@color/primary" />
+    </LinearLayout>
+
+    <!-- Tombol Kontrol GPS, Rute OSRM, Zona Polygon & Clear -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:scrollbars="none"
         android:padding="8dp">
 
-        <Button
-            android:id="@+id/btnPusatOutlet"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Lokasi Outlet"
-            android:backgroundTint="@color/primary" />
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btnLokasiSaya"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:text="Lokasi Saya (GPS)"
-            android:backgroundTint="#1976D2" />
-    </LinearLayout>
+            <Button
+                android:id="@+id/btnPusatOutlet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Outlet"
+                android:backgroundTint="@color/primary" />
+
+            <Button
+                android:id="@+id/btnLokasiSaya"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="GPS Saya"
+                android:backgroundTint="#1976D2" />
+
+            <Button
+                android:id="@+id/btnRuteOutlet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Rute ke Outlet"
+                android:backgroundTint="#0F766E" />
+
+            <Button
+                android:id="@+id/btnZonaAntar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Zona Antar"
+                android:backgroundTint="#7C3AED" />
+
+            <Button
+                android:id="@+id/btnClearOverlay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Bersihkan"
+                android:backgroundTint="#64748B" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <!-- MapView OSMdroid (Bab 13 Modul PM Pak Benni) -->
     <org.osmdroid.views.MapView
