@@ -7,7 +7,9 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 import com.journeyapps.barcodescanner.BarcodeCallback
 import com.journeyapps.barcodescanner.BarcodeResult
 import com.pesenhub.jenggirat.databinding.ActivityQrScanBinding
@@ -62,14 +64,14 @@ class QRScanActivity : AppCompatActivity() {
 
         Toast.makeText(this, "QR Terbaca: $orderId, mencari data...", Toast.LENGTH_SHORT).show()
 
-        // Cari dokumen pesanan di Firestore
-        dbFirestore.collection("orders").document(orderId).get()
-            .addOnSuccessListener { doc ->
-                if (doc != null && doc.exists()) {
-                    val data = doc.data ?: mapOf()
+        // Cari dokumen pesanan di Firestore menggunakan Coroutine (Dispatchers.IO)
+        lifecycleScope.launch {
+            try {
+                val data = OrderTransactionHelper.fetchOrderById(dbFirestore, orderId)
+                if (data != null) {
                     dataOrderDitemukan = data
 
-                    val noOrder = data["orderNumber"] ?: doc.id
+                    val noOrder = data["orderNumber"] ?: orderId
                     val nama = data["customerName"] ?: "-"
                     val item = data["menuItem"] ?: "-"
                     val status = data["status"] ?: "PENDING"
@@ -81,47 +83,50 @@ class QRScanActivity : AppCompatActivity() {
 
                     b.layoutHasilScan.visibility = View.VISIBLE
                 } else {
-                    Toast.makeText(this, "Pesanan #$orderId tidak ditemukan di server!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@QRScanActivity, "Pesanan #$orderId tidak ditemukan di server!", Toast.LENGTH_LONG).show()
                     resetScanner()
                 }
-            }
-            .addOnFailureListener { e ->
-                Toast.makeText(this, "Gagal mengambil data pesanan: ${e.message}", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@QRScanActivity, "Gagal mengambil data pesanan: ${e.message}", Toast.LENGTH_SHORT).show()
                 resetScanner()
             }
+        }
     }
 
     private fun selesaikanPesananDanArsipkan() {
         val orderId = scannedOrderId ?: return
         val order = dataOrderDitemukan ?: return
 
-        // 1. Update status pesanan di Firestore menjadi COMPLETED
-        dbFirestore.collection("orders").document(orderId)
-            .update("status", "COMPLETED")
-            .addOnSuccessListener {
-                // 2. Arsipkan ke SQLite lokal
-                val nama = order["customerName"]?.toString() ?: "-"
-                val hp = order["customerPhone"]?.toString() ?: "-"
-                val menu = order["menuItem"]?.toString() ?: "-"
-                val metode = order["paymentMethod"]?.toString() ?: "Tunai"
-                val total = (order["total"] as? Number)?.toInt() ?: 0
-                val waktuSelesai = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
+        val nama = order["customerName"]?.toString() ?: "-"
+        val hp = order["customerPhone"]?.toString() ?: "-"
+        val menu = order["menuItem"]?.toString() ?: "-"
+        val metode = order["paymentMethod"]?.toString() ?: "Tunai"
+        val total = (order["total"] as? Number)?.toLong() ?: 0L
 
-                try {
-                    val dbLocal = dbHelper.writableDatabase
-                    val sqlInsert = "insert or replace into riwayat_transaksi(id_pesanan, nama_pelanggan, hp_pelanggan, detail_item, metode_bayar, total_bayar, status_order, waktu_selesai) " +
-                            "values (?, ?, ?, ?, ?, ?, ?, ?)"
-                    dbLocal.execSQL(sqlInsert, arrayOf(orderId, nama, hp, menu, metode, total, "COMPLETED", waktuSelesai))
-                    Toast.makeText(this, "Pesanan #$orderId berhasil diselesaikan dan diarsipkan ke SQLite!", Toast.LENGTH_LONG).show()
-                    finish()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    Toast.makeText(this, "Gagal arsip SQLite: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
+        // Update Firestore + Arsip SQLite paralel dengan Kotlin Coroutines (Modul 12 PML)
+        lifecycleScope.launch {
+            try {
+                OrderTransactionHelper.completeOrderAndArchive(
+                    dbFirestore = dbFirestore,
+                    dbHelper = dbHelper,
+                    docId = orderId,
+                    orderNumber = orderId,
+                    namaPelanggan = nama,
+                    hpPelangganRaw = hp,
+                    detailItem = menu,
+                    metodeBayar = metode,
+                    totalBayar = total
+                )
+                Toast.makeText(
+                    this@QRScanActivity,
+                    "Pesanan #$orderId berhasil diselesaikan dan diarsipkan ke SQLite!",
+                    Toast.LENGTH_LONG
+                ).show()
+                finish()
+            } catch (e: Exception) {
+                Toast.makeText(this@QRScanActivity, "Gagal menyelesaikan pesanan: ${e.message}", Toast.LENGTH_SHORT).show()
             }
-            .addOnFailureListener { e ->
-                Toast.makeText(this, "Gagal update status Firestore: ${e.message}", Toast.LENGTH_SHORT).show()
-            }
+        }
     }
 
     private fun resetScanner() {

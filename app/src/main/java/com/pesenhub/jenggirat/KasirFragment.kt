@@ -667,34 +667,38 @@ class KasirFragment : Fragment() {
                 "createdAt" to Timestamp.now()
             )
 
-            // Simpan langsung ke Firestore
-            dbFirestore.collection("orders").document(idPesanan)
-                .set(dataFirestore)
-                .addOnSuccessListener {
+            // Simpan ke Firestore menggunakan Kotlin Coroutine (Modul 12 PML)
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    OrderTransactionHelper.insertOrderToFirestore(dbFirestore, idPesanan, dataFirestore)
                     SoundHelper.playBell()
-                    Toast.makeText(requireContext(), "Pesanan $idPesanan berhasil diproses!", Toast.LENGTH_SHORT).show()
+                    if (isAdded) {
+                        Toast.makeText(requireContext(), "Pesanan $idPesanan berhasil diproses!", Toast.LENGTH_SHORT).show()
 
-                    // Buka OrderDetailActivity untuk menampilkan QR Code struk pesanan
-                    val intentDetail = Intent(requireContext(), OrderDetailActivity::class.java).apply {
-                        putExtra("EXTRA_ORDER_NUMBER", idPesanan)
-                        putExtra("EXTRA_CUSTOMER_NAME", nama)
-                        putExtra("EXTRA_CUSTOMER_PHONE", hp)
-                        putExtra("EXTRA_MENU_ITEM", detailItem)
-                        putExtra("EXTRA_PAYMENT_METHOD", metodeBayarTerpilih)
-                        putExtra("EXTRA_TOTAL", total)
-                        putExtra("EXTRA_STATUS", "PENDING")
-                        putExtra("EXTRA_NOTES", if (catatan.isNotEmpty()) "$catatan (Siap: $estimasiJamAmbil)" else "(Siap: $estimasiJamAmbil)")
+                        // Buka OrderDetailActivity untuk menampilkan QR Code struk pesanan
+                        val intentDetail = Intent(requireContext(), OrderDetailActivity::class.java).apply {
+                            putExtra("EXTRA_ORDER_NUMBER", idPesanan)
+                            putExtra("EXTRA_CUSTOMER_NAME", nama)
+                            putExtra("EXTRA_CUSTOMER_PHONE", hp)
+                            putExtra("EXTRA_MENU_ITEM", detailItem)
+                            putExtra("EXTRA_PAYMENT_METHOD", metodeBayarTerpilih)
+                            putExtra("EXTRA_TOTAL", total)
+                            putExtra("EXTRA_STATUS", "PENDING")
+                            putExtra("EXTRA_NOTES", notesRaw)
+                        }
+                        startActivity(intentDetail)
                     }
-                    startActivity(intentDetail)
 
                     // Reset keranjang
                     listKeranjang.clear()
                     perbaruiFloatingCartBar()
                     dialog.dismiss()
+                } catch (e: Exception) {
+                    if (isAdded) {
+                        Toast.makeText(requireContext(), "Gagal simpan pesanan: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
                 }
-                .addOnFailureListener { e ->
-                    Toast.makeText(requireContext(), "Gagal simpan pesanan: ${e.message}", Toast.LENGTH_LONG).show()
-                }
+            }
         }
 
         dialog.show()

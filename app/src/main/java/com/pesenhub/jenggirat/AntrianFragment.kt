@@ -12,7 +12,9 @@ import android.widget.AdapterView
 import android.widget.Toast
 import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.google.firebase.Timestamp
+import kotlinx.coroutines.launch
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.zxing.BarcodeFormat
@@ -303,29 +305,50 @@ class AntrianFragment : Fragment() {
             return true
         }
 
-        // 5. Update Status Standar (Bukan Web Order atau QR sudah ada)
-        val updateMap = mutableMapOf<String, Any>(
-            "status" to statusBaru,
-            "updatedAt" to Timestamp.now()
-        )
-        dbFirestore.collection("orders").document(docId)
-            .update(updateMap)
-            .addOnSuccessListener {
-                if (isAdded) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Pesanan #$orderNumber diubah menjadi: $statusBaru",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-
-                // 7. Jika status pesanan SELESAI (COMPLETED), simpan ke arsip riwayat SQLite (Checklist #17)
+        // 5. Update Status & Arsip SQLite dengan Kotlin Coroutine (Modul 12 PML)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
                 if (statusBaru == "COMPLETED") {
+                    val nama = order["customerName"]?.toString() ?: "-"
+                    val hp = order["customerPhone"]?.toString() ?: "-"
+                    val menu = (order["menuItem"] ?: order["detailItem"])?.toString() ?: "-"
+                    val metode = order["paymentMethod"]?.toString() ?: "Tunai"
+                    val total = (order["total"] as? Number)?.toLong() ?: 0L
+
+                    OrderTransactionHelper.completeOrderAndArchive(
+                        dbFirestore = dbFirestore,
+                        dbHelper = dbHelper,
+                        docId = docId,
+                        orderNumber = orderNumber,
+                        namaPelanggan = nama,
+                        hpPelangganRaw = hp,
+                        detailItem = menu,
+                        metodeBayar = metode,
+                        totalBayar = total
+                    )
                     SoundHelper.playSuccess()
-                    arsipKeSQLite(order, docId)
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Pesanan #$orderNumber SELESAI & diarsipkan ke SQLite (Coroutine)!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } else {
+                    val updateMap = mutableMapOf<String, Any>(
+                        "status" to statusBaru,
+                        "updatedAt" to Timestamp.now()
+                    )
+                    OrderTransactionHelper.updateOrderFirestore(dbFirestore, docId, updateMap)
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Pesanan #$orderNumber diubah menjadi: $statusBaru",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
-            }
-            .addOnFailureListener { e ->
+            } catch (e: Exception) {
                 if (isAdded) {
                     Toast.makeText(
                         requireContext(),
@@ -334,6 +357,7 @@ class AntrianFragment : Fragment() {
                     ).show()
                 }
             }
+        }
         return true
     }
 

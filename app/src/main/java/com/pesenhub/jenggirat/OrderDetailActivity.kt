@@ -5,7 +5,9 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.firebase.Timestamp
+import kotlinx.coroutines.launch
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.zxing.BarcodeFormat
 import com.journeyapps.barcodescanner.BarcodeEncoder
@@ -169,15 +171,23 @@ class OrderDetailActivity : AppCompatActivity() {
             updateMap["barcodeCode"] = orderNumber
         }
 
-        dbFirestore.collection("orders").document(docId)
-            .update(updateMap)
-            .addOnSuccessListener {
-                Toast.makeText(this, "Pesanan #$orderNumber berhasil diubah menjadi $targetStatus!", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            try {
+                OrderTransactionHelper.updateOrderFirestore(dbFirestore, docId, updateMap)
+                Toast.makeText(
+                    this@OrderDetailActivity,
+                    "Pesanan #$orderNumber berhasil diubah menjadi $targetStatus!",
+                    Toast.LENGTH_SHORT
+                ).show()
                 perbaruiTampilanStatus(targetStatus, barcodeUrl ?: currentBarcodeUrl)
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@OrderDetailActivity,
+                    "Gagal update Firestore: ${e.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-            .addOnFailureListener { e ->
-                Toast.makeText(this, "Gagal update Firestore: ${e.message}", Toast.LENGTH_SHORT).show()
-            }
+        }
     }
 
     private fun selesaikanPesanan(
@@ -190,45 +200,26 @@ class OrderDetailActivity : AppCompatActivity() {
         total: Int
     ) {
         b.btnSelesaiPesanan.isEnabled = false
-        val updateMap = mutableMapOf<String, Any>(
-            "status" to "COMPLETED",
-            "updatedAt" to Timestamp.now()
-        )
-
-        dbFirestore.collection("orders").document(docId)
-            .update(updateMap)
-            .addOnSuccessListener {
+        lifecycleScope.launch {
+            try {
+                OrderTransactionHelper.completeOrderAndArchive(
+                    dbFirestore = dbFirestore,
+                    dbHelper = DBOpenHelper(this@OrderDetailActivity),
+                    docId = docId,
+                    orderNumber = orderNumber,
+                    namaPelanggan = customerName,
+                    hpPelangganRaw = customerPhone,
+                    detailItem = menuItem,
+                    metodeBayar = paymentMethod,
+                    totalBayar = total.toLong()
+                )
                 SoundHelper.playSuccess()
-                Toast.makeText(this, "Pesanan #$orderNumber SELESAI!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@OrderDetailActivity, "Pesanan #$orderNumber SELESAI!", Toast.LENGTH_SHORT).show()
                 perbaruiTampilanStatus("COMPLETED", currentBarcodeUrl)
-
-                // Simpan ke SQLite lokal
-                try {
-                    val dbHelper = DBOpenHelper(this)
-                    val waktuSelesai = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
-                    val sqlInsert = "insert or replace into riwayat_transaksi(" +
-                            "id_pesanan, nama_pelanggan, hp_pelanggan, detail_item, metode_bayar, total_bayar, status_order, waktu_selesai) " +
-                            "values (?, ?, ?, ?, ?, ?, ?, ?)"
-                    dbHelper.writableDatabase.execSQL(
-                        sqlInsert,
-                        arrayOf(
-                            orderNumber,
-                            customerName,
-                            AesCryptoHelper.encrypt(customerPhone),
-                            menuItem,
-                            paymentMethod,
-                            total.toLong(),
-                            "COMPLETED",
-                            waktuSelesai
-                        )
-                    )
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-            .addOnFailureListener { e ->
+            } catch (e: Exception) {
                 b.btnSelesaiPesanan.isEnabled = true
-                Toast.makeText(this, "Gagal menyelesaikan pesanan: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@OrderDetailActivity, "Gagal menyelesaikan pesanan: ${e.message}", Toast.LENGTH_SHORT).show()
             }
+        }
     }
 }
