@@ -13,18 +13,7 @@ import kotlinx.coroutines.launch
  */
 class ChatViewModel : ViewModel() {
 
-    private val genModel = GenerativeModel(
-        modelName = "gemini-2.5-flash",
-        apiKey = BuildConfig.GEMINI_AI_KEY,
-        systemInstruction = content {
-            text(
-                "Kamu adalah asisten kuliner ramah untuk outlet Martabak & Terang Bulan PesenHub Jenggirat di Kediri. " +
-                    "Bantu pelanggan memilih menu best seller, kombinasi topping, dan estimasi porsi dengan jawaban ringkas, jelas, dan menggugah selera."
-            )
-        }
-    )
-
-    private val chatSession = genModel.startChat()
+    private var chatSession: com.google.ai.client.generativeai.Chat? = null
     private val _message = MutableStateFlow<List<Chat>>(emptyList())
     val message: StateFlow<List<Chat>> = _message
 
@@ -32,6 +21,21 @@ class ChatViewModel : ViewModel() {
 
     fun setCatalogContext(summary: String) {
         catalogContext = summary
+    }
+
+    private fun getOrCreateChatSession(): com.google.ai.client.generativeai.Chat {
+        chatSession?.let { return it }
+        val genModel = GenerativeModel(
+            modelName = "gemini-2.5-flash",
+            apiKey = BuildConfig.GEMINI_AI_KEY,
+            systemInstruction = content {
+                text(
+                    "Kamu adalah asisten kuliner ramah untuk outlet Martabak & Terang Bulan PesenHub Jenggirat di Kediri. " +
+                        "Bantu pelanggan memilih menu best seller, kombinasi topping, dan estimasi porsi dengan jawaban ringkas, jelas, dan menggugah selera."
+                )
+            }
+        )
+        return genModel.startChat().also { chatSession = it }
     }
 
     fun sendMessage(prompt: String) {
@@ -57,12 +61,13 @@ class ChatViewModel : ViewModel() {
 
         viewModelScope.launch {
             try {
-                val response = chatSession.sendMessage(finalPrompt)
+                val session = getOrCreateChatSession()
+                val response = session.sendMessage(finalPrompt)
                 val text = response.text ?: "Maaf, saya belum bisa menjawab saat ini."
                 _message.value = _message.value + Chat(text, ChatRole.MODEL_AI)
-            } catch (e: Exception) {
+            } catch (t: Throwable) {
                 _message.value = _message.value + Chat(
-                    "Kendala koneksi Gemini AI: ${e.localizedMessage ?: "Coba beberapa saat lagi"}",
+                    "Kendala koneksi Gemini AI: ${t.localizedMessage ?: "Coba beberapa saat lagi"}",
                     ChatRole.MODEL_AI
                 )
             }

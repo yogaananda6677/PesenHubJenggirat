@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:text="PesenHub Jenggirat"
                 android:textColor="@color/white"
-                android:textSize="20sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:text="Martabak &amp; Terang Bulan • Katalog Pelanggan"
                 android:textColor="#FFF7ED"
-                android:textSize="12sp" />
+                android:textSize="14sp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -47,8 +47,12 @@
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:paddingHorizontal="16dp"
             android:text="Portal Kasir"
             android:textColor="@color/primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
             app:backgroundTint="@color/white" />
     </LinearLayout>
 
@@ -73,7 +77,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
+                android:minHeight="48dp"
                 android:text="Order Online (WebView)"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:textStyle="bold"
                 app:backgroundTint="@color/primary" />
 
             <com.google.android.material.button.MaterialButton
@@ -82,7 +90,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
+                android:minHeight="48dp"
                 android:text="Best Seller &amp; AI"
+                android:textColor="@color/primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
                 app:strokeColor="@color/primary" />
 
             <com.google.android.material.button.MaterialButton
@@ -90,7 +102,11 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:text="Peta &amp; Rute Outlet"
+                android:textColor="@color/primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
                 app:strokeColor="@color/primary" />
         </LinearLayout>
     </HorizontalScrollView>
@@ -117,11 +133,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_chip_active"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
                 android:text="Semua"
                 android:textColor="@color/white"
-                android:textSize="12sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -130,11 +146,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_chip_inactive"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
                 android:text="Martabak Telur"
                 android:textColor="#475569"
-                android:textSize="12sp" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/chipCustTerangBulan"
@@ -142,22 +158,22 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_chip_inactive"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
                 android:text="Terang Bulan"
                 android:textColor="#475569"
-                android:textSize="12sp" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/chipCustMinuman"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_chip_inactive"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
                 android:text="Minuman"
                 android:textColor="#475569"
-                android:textSize="12sp" />
+                android:textSize="14sp" />
         </LinearLayout>
     </HorizontalScrollView>
 

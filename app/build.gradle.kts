@@ -93,10 +93,8 @@ dependencies {
     // Location Service
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
-    // Supabase (Checklist #33)
-    implementation("io.github.jan-tennert.supabase:storage-kt:3.0.3")
-    implementation("io.github.jan-tennert.supabase:postgrest-kt:3.0.3")
-    implementation("io.ktor:ktor-client-android:3.0.3")
+    // Supabase Storage diupload via HttpURLConnection di SupabaseStorageHelper.kt
+    // (hindari ktor-client-android:3.0.3 agar tidak bentrok dengan Ktor 2.x milik generativeai:0.9.0)
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

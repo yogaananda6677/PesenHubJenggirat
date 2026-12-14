@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.Material3.Light" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.PesenHubJenggirat" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary_variant</item>
         <item name="colorOnPrimary">@color/on_primary</item>
