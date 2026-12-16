@@ -26,7 +26,7 @@ class ChatViewModel : ViewModel() {
     private fun getOrCreateChatSession(): com.google.ai.client.generativeai.Chat {
         chatSession?.let { return it }
         val genModel = GenerativeModel(
-            modelName = "gemini-2.5-flash",
+            modelName = "gemini-3.5-flash-lite",
             apiKey = BuildConfig.GEMINI_AI_KEY,
             systemInstruction = content {
                 text(

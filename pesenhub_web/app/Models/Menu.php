@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class Menu extends Model
 {
@@ -15,32 +17,67 @@ class Menu extends Model
         'SHOPEEFOOD'   => 'ShopeeFood',
     ];
 
+    protected $keyType = 'string';
+    public $incrementing = false;
+
     protected $fillable = [
+        'id',
+        'category_id',
         'sku',
         'name',
-        'category',
         'description',
+        'product_type',
         'image_url',
+        'price_amount',
         'hpp_amount',
-        'base_price',
         'is_available',
+        'version',
         'sort_order',
     ];
 
     protected $casts = [
         'is_available' => 'boolean',
+        'price_amount' => 'integer',
         'hpp_amount'   => 'integer',
-        'base_price'   => 'integer',
+        'version'      => 'integer',
         'sort_order'   => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (Menu $menu) {
+            if (empty($menu->id)) {
+                $menu->id = (string) Str::uuid();
+            }
+        });
+    }
+
     public function channelPrices(): HasMany
     {
-        return $this->hasMany(MenuChannelPrice::class);
+        return $this->hasMany(MenuChannelPrice::class, 'menu_id', 'id');
+    }
+
+    public function getBasePriceAttribute(): int
+    {
+        return (int) ($this->attributes['price_amount'] ?? 0);
+    }
+
+    public function getCategoryAttribute(): string
+    {
+        if (!empty($this->category_id)) {
+            $catName = DB::table('menu_categories')->where('id', $this->category_id)->value('name');
+            if ($catName) {
+                return (string) $catName;
+            }
+        }
+
+        return ($this->product_type ?? '') === 'TERANG_BULAN'
+            ? 'Terang Bulan'
+            : 'Martabak Telur';
     }
 
     /**
-     * Dapatkan harga untuk saluran penjualan tertentu dengan fallback ke base_price.
+     * Dapatkan harga untuk saluran penjualan tertentu dengan fallback ke price_amount.
      */
     public function priceForChannel(string $channel): int
     {
@@ -49,7 +86,7 @@ class Menu extends Model
             return (int) $channelPrice->amount;
         }
 
-        return (int) $this->base_price;
+        return (int) ($this->attributes['price_amount'] ?? 0);
     }
 
     /**
@@ -57,12 +94,14 @@ class Menu extends Model
      */
     public function syncChannelPrices(array $channelAmounts): void
     {
-        foreach (self::CHANNELS as $channelKey => $label) {
+        $now = now();
+        $dbChannels = ['OFFLINE', 'GOFOOD', 'GRABFOOD', 'SHOPEEFOOD'];
+        foreach ($dbChannels as $channelKey) {
             if (isset($channelAmounts[$channelKey])) {
                 $amount = max(0, (int) $channelAmounts[$channelKey]);
-                MenuChannelPrice::updateOrCreate(
+                DB::table('menu_channel_prices')->updateOrInsert(
                     ['menu_id' => $this->id, 'channel' => $channelKey],
-                    ['amount' => $amount]
+                    ['amount' => $amount, 'updated_at' => $now, 'created_at' => $now]
                 );
             }
         }

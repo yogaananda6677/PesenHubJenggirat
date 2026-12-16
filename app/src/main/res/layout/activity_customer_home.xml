@@ -13,7 +13,7 @@
         android:background="@color/primary"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:padding="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -30,16 +30,16 @@
                 android:layout_height="wrap_content"
                 android:text="PesenHub Jenggirat"
                 android:textColor="@color/white"
-                android:textSize="22sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/txBrandSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Martabak &amp; Terang Bulan • Katalog Pelanggan"
+                android:text="Martabak &amp; Terang Bulan • Portal Pelanggan"
                 android:textColor="#FFF7ED"
-                android:textSize="14sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -47,155 +47,64 @@
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:paddingHorizontal="16dp"
             android:text="Portal Kasir"
             android:textColor="@color/primary"
-            android:textSize="14sp"
-            android:textStyle="bold"
             app:backgroundTint="@color/white" />
     </LinearLayout>
 
-    <HorizontalScrollView
-        android:id="@+id/scrollActions"
+    <LinearLayout
+        android:id="@+id/barActionsCustomer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="horizontal"
         android:paddingHorizontal="12dp"
-        android:paddingTop="12dp"
-        android:scrollbars="none"
+        android:paddingVertical="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/headerCustomer">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAiBestSeller"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:text="Best Seller &amp; AI"
+            android:textSize="12sp"
+            app:strokeColor="@color/primary" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnOrderWebView"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:minHeight="48dp"
-                android:text="Order Online (WebView)"
-                android:textColor="@color/white"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/primary" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAiBestSeller"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:minHeight="48dp"
-                android:text="Best Seller &amp; AI"
-                android:textColor="@color/primary"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:strokeColor="@color/primary" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLokasiOutlet"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="Peta &amp; Rute Outlet"
-                android:textColor="@color/primary"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:strokeColor="@color/primary" />
-        </LinearLayout>
-    </HorizontalScrollView>
-
-    <HorizontalScrollView
-        android:id="@+id/scrollChips"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp"
-        android:scrollbars="none"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scrollActions">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLokasiOutlet"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/chipCustSemua"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_chip_active"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp"
-                android:text="Semua"
-                android:textColor="@color/white"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/chipCustMartabak"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_chip_inactive"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp"
-                android:text="Martabak Telur"
-                android:textColor="#475569"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/chipCustTerangBulan"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_chip_inactive"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp"
-                android:text="Terang Bulan"
-                android:textColor="#475569"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/chipCustMinuman"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_chip_inactive"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp"
-                android:text="Minuman"
-                android:textColor="#475569"
-                android:textSize="14sp" />
-        </LinearLayout>
-    </HorizontalScrollView>
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="Peta &amp; Rute Outlet"
+            android:textSize="12sp"
+            app:strokeColor="@color/primary" />
+    </LinearLayout>
 
     <ProgressBar
-        android:id="@+id/pbCustomerMenu"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:id="@+id/pbCustomerWeb"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="0dp"
+        android:layout_height="4dp"
+        android:indeterminate="true"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scrollChips" />
+        app:layout_constraintTop_toBottomOf="@id/barActionsCustomer" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvKatalogPelanggan"
+    <WebView
+        android:id="@+id/webCustomer"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:paddingHorizontal="12dp"
-        android:paddingBottom="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scrollChips" />
+        app:layout_constraintTop_toBottomOf="@id/pbCustomerWeb" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

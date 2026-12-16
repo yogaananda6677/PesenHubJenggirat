@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Menu;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MenuApiController extends Controller
 {
@@ -52,16 +53,18 @@ class MenuApiController extends Controller
         $channelPrices = $validated['channel_prices'] ?? [];
         $basePrice = $validated['base_price']
             ?? ($channelPrices['OFFLINE'] ?? 0);
+        [$categoryId, $productType] = $this->resolveCategoryAndType($validated['category'] ?? null);
 
         $menu = Menu::updateOrCreate(
             ['sku' => strtoupper(trim($validated['sku']))],
             [
+                'category_id'  => $categoryId,
+                'product_type' => $productType,
                 'name'         => trim($validated['name']),
-                'category'     => $validated['category'] ?? 'Martabak Telur',
                 'description'  => $validated['description'] ?? '',
                 'image_url'    => $validated['image_url'] ?? 'default_food_icon',
                 'hpp_amount'   => (int) ($validated['hpp_amount'] ?? 0),
-                'base_price'   => (int) $basePrice,
+                'price_amount' => (int) $basePrice,
                 'is_available' => $validated['is_available'] ?? true,
             ]
         );
@@ -107,6 +110,17 @@ class MenuApiController extends Controller
         $channelPrices = $validated['channel_prices'] ?? [];
         if (!isset($validated['base_price']) && isset($channelPrices['OFFLINE'])) {
             $validated['base_price'] = (int) $channelPrices['OFFLINE'];
+        }
+
+        if (array_key_exists('base_price', $validated)) {
+            $validated['price_amount'] = (int) $validated['base_price'];
+            unset($validated['base_price']);
+        }
+        if (array_key_exists('category', $validated)) {
+            [$categoryId, $productType] = $this->resolveCategoryAndType($validated['category']);
+            $validated['category_id'] = $categoryId;
+            $validated['product_type'] = $productType;
+            unset($validated['category']);
         }
 
         $menu->fill(collect($validated)->except('channel_prices')->toArray());
@@ -192,5 +206,44 @@ class MenuApiController extends Controller
             'is_available'   => (bool) $menu->is_available,
             'channel_prices' => $channels,
         ];
+    }
+
+    /**
+     * Cocokkan nama kategori dari app ke category_id & product_type pada tabel MySQL `menus`.
+     */
+    private function resolveCategoryAndType(?string $categoryName): array
+    {
+        $raw = trim((string) $categoryName);
+        $lower = mb_strtolower($raw);
+        $isTerangBulan = str_contains($lower, 'terang bulan') || str_contains($lower, 'manis');
+        $productType = $isTerangBulan ? 'TERANG_BULAN' : 'MARTABAK_TELUR';
+
+        if ($raw !== '') {
+            $matchedId = DB::table('menu_categories')
+                ->whereRaw('LOWER(name) = ?', [$lower])
+                ->value('id');
+
+            if (!$matchedId) {
+                $matchedId = DB::table('menu_categories')
+                    ->whereRaw('LOWER(name) LIKE ?', ['%' . $lower . '%'])
+                    ->value('id');
+            }
+
+            if ($matchedId) {
+                return [(string) $matchedId, $productType];
+            }
+        }
+
+        if ($isTerangBulan) {
+            $tbId = DB::table('menu_categories')
+                ->whereRaw('LOWER(name) LIKE ?', ['%terang bulan%'])
+                ->value('id');
+            if ($tbId) {
+                return [(string) $tbId, 'TERANG_BULAN'];
+            }
+        }
+
+        $defaultId = DB::table('menu_categories')->orderBy('sort_order')->value('id');
+        return [(string) ($defaultId ?? '10000000-0000-4000-8000-000000000001'), $productType];
     }
 }

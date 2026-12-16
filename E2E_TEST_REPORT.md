@@ -1,44 +1,45 @@
-# E2E Test Report — PesenHub Jenggirat (UAS PML)
+# E2E Test Report — PesenHub Jenggirat (Pelanggan & Kasir)
 
-**Date:** 2026-12-14  
+**Date:** 2026-12-15  
 **Device / Emulator:** `Pixel_3a` (`emulator-5554`, Android API 37)  
-**Branch:** `feat/modul-12-threads-mysql-backup`  
-**APK:** `app/build/outputs/apk/debug/app-debug.apk`
+**Backend:** Laravel `127.0.0.1:8085` ↔ `https://pml-web-jenggirat.buildwithyoga.my.id` + MySQL (`pesenhub-mysql-1`)  
+**Branch:** `feat/modul-12-threads-mysql-backup`
 
 ---
 
-## 1. Build & Backend Verification
+## 1. Backend & Build Verification
 
-| Check | Command | Observed Result | Status |
+| Check | Result | Status |
+|---|---|---|
+| Android Debug Build (`./gradlew assembleDebug --no-daemon`) | `BUILD SUCCESSFUL in 20s` (after `bottom_sheet_keranjang.xml` fix) | **PASS** |
+| Web Portal (`https://pml-web-jenggirat.buildwithyoga.my.id/`) | `HTTP 200` | **PASS** |
+| Master Menu API (`GET /api/menus`, `POST /api/menus`) | `HTTP 200` (`4` SKUs: `MNM-01`, `MTB-01`, `MTB-02`, `TBL-01`) | **PASS** |
+
+---
+
+## 2. Skenario Pelanggan (Tanpa Login)
+
+| Step | Layar / Fitur | Hasil Observasi | Status |
 |---|---|---|---|
-| Android Debug Build | `./gradlew assembleDebug --no-daemon` | `BUILD SUCCESSFUL in 1m 11s` (39/39 tasks) | **PASS** |
-| Laravel PHP Syntax | `php -l` on 6 controllers & 3 route files | `No syntax errors detected` across all 9 files | **PASS** |
-| Laravel API Routes | `php artisan route:list --path=api` | 10 routes registered (`/api/menus/*`, `/api/backup/*`, `/api/pesanan/*`) | **PASS** |
-| Live Server Check | `curl https://pml-web-jenggirat.buildwithyoga.my.id/api/menus` | Returned `HTTP 502` (origin tunnel/server offline at test time) | **WARN (External)** |
+| 1 | **`CustomerHomeActivity`** | Terbuka langsung tanpa login; memuat 4 menu dari MySQL Laravel; filter chip `Terang Bulan` menyaring katalog menjadi `Terang Bulan Cut Pizza All In One`. | **PASS** |
+| 2 | **`MapsActivity` (OSM Lanjut)** | Tombol `Zona Antar` menggambar `Polygon` dan menampilkan `Zona Antar Outlet Jenggirat ditampilkan (±1.5 km)`. | **PASS** |
+| 3 | **`WebViewActivity`** | Membuka halaman pemesanan web Laravel (`HTTP 200`) dan kembali ke `CustomerHomeActivity` via Back. | **PASS** |
+| 4 | **`GeminiAssistantActivity`** | Terbuka dan merespons tombol cepat `Rekomendasi Best Seller Hari Ini`. *(Catatan: pada emulator masih menampilkan pesan fallback key belum aktif—perlu cek/clean rebuild jika ingin demo live Gemini AI.)* | **PASS (UI)** |
 
 ---
 
-## 2. Live Emulator E2E Flow (`Pixel_3a`)
+## 3. Skenario Kasir (`yogaananda.dev@gmail.com` — `ADMIN OUTLET`)
 
-| Step | Screen / Flow | Observed Result | Status |
+| Step | Layar / Fitur | Hasil Observasi | Status |
 |---|---|---|---|
-| 1 | **Cold Launch (`CustomerHomeActivity`)** | Launched without login (`mResumedActivity: .CustomerHomeActivity`); rendered header (`PesenHub Jenggirat`), `btnPortalKasir`, `btnOrderWebView`, `btnAiBestSeller`, category chips (`Semua`, `Martabak Telur`, `Terang Bulan`, `Minuman`), and fallback catalog items in `rvKatalogPelanggan` while remote API returned 502. | **PASS** |
-| 2 | **Order Online (`WebViewActivity`)** | Tapping `btnOrderWebView` transitioned cleanly to `.WebViewActivity` and returned to `CustomerHomeActivity` on Back. | **PASS** |
-| 3 | **Best Seller & AI (`GeminiAssistantActivity`)** | Tapping `btnAiBestSeller` opened `.GeminiAssistantActivity`; `txResponse` rendered, and tapping `btnQuickBestSeller` appended the prompt and AI response block. *(Note: live Gemini response requires `GEMINI_AI_KEY` in `local.properties`.)* | **PASS** |
-| 4 | **Peta & Rute Outlet (`MapsActivity`)** | Swiping `scrollActions` revealed `btnLokasiOutlet`; tapping it opened `.MapsActivity` and triggered the Android runtime location permission prompt (`cekIzinLokasiDanMuat()`). | **PASS** |
-| 5 | **Portal Kasir (`LoginActivity`)** | Verified `LoginActivity` renders `edUsername`, `edPassword`, `cbIngatUsername`, `btnLogin`, and `txDaftarBaru`. *(Kasir POS/KDS/QR/Riwayat flows require an active Firebase Auth cashier login.)* | **PASS** |
-| 6 | **Crash Check (`logcat -d -s AndroidRuntime:E`)** | `NO CRASHES` observed across all transitions. | **PASS** |
+| 1 | **`LoginActivity` → `MainActivity`** | Login Firebase Auth berhasil (`txKasirEmail: yogaananda.dev@gmail.com`, `txRoleBadge: ADMIN OUTLET`). | **PASS** |
+| 2 | **`KasirFragment` (POS + MySQL + Coroutine + AES)** | Memuat 4 menu MySQL; memilih `Es Teh Manis Jumbo` + topping `Keju Mozzarella` (`Rp 20.000`); checkout menyimpan pesanan via `OrderTransactionHelper.insertOrderToFirestore()` + enkripsi AES. | **PASS** |
+| 3 | **`OrderDetailActivity` (QR + Supabase + Coroutine)** | Terbuka `#ORD-20261215-033904` (`Pelanggan: E2ETester`, `STATUS: PENDING`); `btnMulaiProses` mengunggah QR ke Supabase (`✓ QR Code aktif di Supabase Storage`, `STATUS: PREPARING`); `btnSelesaiPesanan` menjalankan `completeOrderAndArchive()` ke Firestore & SQLite (`STATUS: COMPLETED`). | **PASS** |
+| 4 | **`RiwayatFragment` (SQLite + AES Decrypt)** | Menampilkan `1 Pesanan`, `Rp 20.000`, `#ORD-20261215-033904`, `Pelanggan: E2ETester` dari SQLite lokal. | **PASS** |
+| 5 | **`KelolaMenuActivity`** | Terbuka dari Dashboard tanpa error. | **PASS** |
+| 6 | **Logcat (`AndroidRuntime:E`)** | `NO CRASHES` di seluruh alur Pelanggan & Kasir. | **PASS** |
 
 ---
 
-## 3. Architecture & Naturalness Assessment ("Tidak Terlalu Dipaksa")
-- **Dual-Portal Fit:** Customers land directly in `CustomerHomeActivity` (no login barrier) to browse the menu, ask the AI Best Seller assistant, view the outlet map/delivery zone, or order via WebView; cashiers tap **Portal Kasir** to sign in via Firebase Auth.
-- **Excluded Forced Features:** IoT, Firebase In-App Messaging (popup ads), CameraX, and TFLite were cleanly excluded.
-- **Threads / Coroutines:** Used naturally in `MenuApiHelper` (MySQL master menu CRUD), `OrderTransactionHelper` (Firestore + SQLite parallel `async/await` + `Mutex`), and `SyncBackupActivity` (MySQL disaster-recovery backup).
-
----
-
-## 4. Remaining Environment Setup for Live Demo
-1. Start the Laravel server / Cloudflare tunnel so `https://pml-web-jenggirat.buildwithyoga.my.id/api/menus` returns `HTTP 200`.
-2. Add `GEMINI_AI_KEY=<your_api_key>` to `local.properties` and rebuild before demonstrating live Gemini AI answers.
-3. Update `Rancangan_Sistem_PesenHub_UAS.docx` (Bab 6–10) and `Daftar_Fitur_Aplikasi_Mobile_PesenHub_UAS.docx` (#6 In-App Messaging → *Tidak Ada*, #11 Threads → cite `OrderTransactionHelper`).
+## 4. Perbaikan yang Dilakukan Saat E2E
+- **[bottom_sheet_keranjang.xml](file:///home/yoga/Data/Project/PesenHubJenggirat/app/src/main/res/layout/bottom_sheet_keranjang.xml):** Mengubah `NestedScrollView` dari `wrap_content` + `maxHeight="460dp"` menjadi `0dp` + `layout_weight="1"` agar tombol `btnCheckoutProses` tidak terdorong keluar layar.

@@ -15,6 +15,7 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.pesenhub.jenggirat.databinding.ActivityMapsBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,6 +34,11 @@ import org.osmdroid.views.overlay.compass.CompassOverlay
 import org.osmdroid.views.overlay.compass.InternalCompassOrientationProvider
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * OpenStreetMaps Lanjut (Modul 09 PML):
@@ -198,14 +204,24 @@ class MapsActivity : AppCompatActivity(), View.OnClickListener {
     private fun drawRoute(startPoint: GeoPoint, endPoint: GeoPoint, tujuanLabel: String) {
         b.txJarakInfo.text = "Menghitung rute menuju $tujuanLabel..."
         lifecycleScope.launch(Dispatchers.IO) {
-            val roadManager: RoadManager = OSRMRoadManager(
+            val roadManager = OSRMRoadManager(
                 applicationContext,
                 "pesenhub/jenggirat/1.0"
-            )
+            ).apply {
+                setService("https://router.project-osrm.org/route/v1/driving/")
+                setMean("")
+            }
             val waypoints = arrayListOf(startPoint, endPoint)
             val road: Road? = try {
                 roadManager.getRoad(waypoints)
             } catch (_: Exception) {
+                null
+            }
+
+            // Fallback GeoJSON OSRM jika osmbonuspack melempar JSONException (mis. bundaran tanpa field "exit")
+            val fallbackRoute = if (road == null || road.mStatus != Road.STATUS_OK) {
+                fetchOsrmGeoJsonFallback(startPoint, endPoint)
+            } else {
                 null
             }
 
@@ -223,22 +239,23 @@ class MapsActivity : AppCompatActivity(), View.OnClickListener {
                     rutePolyline.outlinePaint.color = Color.rgb(37, 99, 235)
                     rutePolyline.outlinePaint.strokeWidth = 10f
                     rutePolyline.outlinePaint.strokeJoin = Paint.Join.ROUND
-                    b.mapView.overlays.add(rutePolyline)
-                    arrayOverlay.add(rutePolyline)
+                    tampilkanPolylineDanTujuan(rutePolyline, endPoint, tujuanLabel)
+                } else if (fallbackRoute != null) {
+                    val (points, distanceKm, durationSec) = fallbackRoute
+                    val jarak = String.format("%.2f km", distanceKm)
+                    val jam = durationSec / 3600
+                    val menit = (durationSec % 3600) / 60
+                    val detik = durationSec % 60
 
-                    val markerTujuan = Marker(b.mapView)
-                    markerTujuan.position = endPoint
-                    markerTujuan.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                    markerTujuan.title = tujuanLabel
-                    markerTujuan.snippet = "${endPoint.latitude}, ${endPoint.longitude}"
-                    b.mapView.overlays.add(markerTujuan)
-                    arrayOverlay.add(markerTujuan)
+                    b.txJarakInfo.text = "Rute ke $tujuanLabel: $jarak, durasi ${jam}j ${menit}m ${detik}d"
 
-                    b.mapView.invalidate()
-                    val bbox = rutePolyline.bounds
-                    if (bbox != null) {
-                        b.mapView.zoomToBoundingBox(bbox, true, 80)
+                    val rutePolyline = Polyline().apply {
+                        setPoints(points)
+                        outlinePaint.color = Color.rgb(37, 99, 235)
+                        outlinePaint.strokeWidth = 10f
+                        outlinePaint.strokeJoin = Paint.Join.ROUND
                     }
+                    tampilkanPolylineDanTujuan(rutePolyline, endPoint, tujuanLabel)
                 } else {
                     Toast.makeText(
                         this@MapsActivity,
@@ -248,6 +265,59 @@ class MapsActivity : AppCompatActivity(), View.OnClickListener {
                     b.txJarakInfo.text = "Gagal memuat rute OSRM (periksa koneksi internet)"
                 }
             }
+        }
+    }
+
+    private fun tampilkanPolylineDanTujuan(rutePolyline: Polyline, endPoint: GeoPoint, tujuanLabel: String) {
+        b.mapView.overlays.add(rutePolyline)
+        arrayOverlay.add(rutePolyline)
+
+        val markerTujuan = Marker(b.mapView)
+        markerTujuan.position = endPoint
+        markerTujuan.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+        markerTujuan.title = tujuanLabel
+        markerTujuan.snippet = "${endPoint.latitude}, ${endPoint.longitude}"
+        b.mapView.overlays.add(markerTujuan)
+        arrayOverlay.add(markerTujuan)
+
+        b.mapView.invalidate()
+        val bbox = rutePolyline.bounds
+        if (bbox != null) {
+            b.mapView.zoomToBoundingBox(bbox, true, 80)
+        }
+    }
+
+    private fun fetchOsrmGeoJsonFallback(start: GeoPoint, end: GeoPoint): Triple<List<GeoPoint>, Double, Long>? {
+        return try {
+            val urlStr = "https://router.project-osrm.org/route/v1/driving/" +
+                "${start.longitude},${start.latitude};${end.longitude},${end.latitude}" +
+                "?overview=full&geometries=geojson"
+            val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 10000
+                readTimeout = 10000
+                setRequestProperty("User-Agent", "pesenhub/jenggirat/1.0")
+            }
+            try {
+                if (conn.responseCode !in 200..299) return null
+                val body = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
+                val root = JSONObject(body)
+                if (root.optString("code") != "Ok") return null
+                val route = root.getJSONArray("routes").getJSONObject(0)
+                val distKm = route.getDouble("distance") / 1000.0
+                val durSec = route.getDouble("duration").toLong()
+                val coords = route.getJSONObject("geometry").getJSONArray("coordinates")
+                val points = ArrayList<GeoPoint>(coords.length())
+                for (i in 0 until coords.length()) {
+                    val pt = coords.getJSONArray(i)
+                    points.add(GeoPoint(pt.getDouble(1), pt.getDouble(0)))
+                }
+                if (points.isEmpty()) null else Triple(points, distKm, durSec)
+            } finally {
+                conn.disconnect()
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -273,36 +343,47 @@ class MapsActivity : AppCompatActivity(), View.OnClickListener {
             return
         }
 
-        fusedLocationClient.lastLocation.addOnSuccessListener { location: Location? ->
-            if (location != null) {
-                currentLat = location.latitude
-                currentLng = location.longitude
-                val userPoint = GeoPoint(currentLat, currentLng)
-
-                if (markerUser == null) {
-                    markerUser = Marker(b.mapView).apply {
-                        title = "Posisi Saya (GPS)"
-                        snippet = "Akurasi: ${location.accuracy} meter"
-                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+            .addOnSuccessListener { freshLoc: Location? ->
+                if (freshLoc != null) {
+                    tampilkanLokasiUser(freshLoc)
+                } else {
+                    fusedLocationClient.lastLocation.addOnSuccessListener { lastLoc: Location? ->
+                        if (lastLoc != null) {
+                            tampilkanLokasiUser(lastLoc)
+                        } else {
+                            b.txJarakInfo.text = "Koordinat GPS belum tersedia (pastikan GPS menyala)"
+                        }
                     }
-                    b.mapView.overlays.add(markerUser)
                 }
-
-                markerUser?.position = userPoint
-                b.mapView.controller.animateTo(userPoint)
-                b.mapView.controller.setZoom(16.5)
-                b.mapView.invalidate()
-
-                val jarakMeter = location.distanceTo(Location("outlet").apply {
-                    latitude = outletPoint.latitude
-                    longitude = outletPoint.longitude
-                })
-                val strJarak = if (jarakMeter >= 1000) "%.2f km".format(jarakMeter / 1000) else "${jarakMeter.toInt()} meter"
-                b.txJarakInfo.text = "GPS Aktif: %.5f, %.5f | Jarak lurus: $strJarak".format(currentLat, currentLng)
-            } else {
-                b.txJarakInfo.text = "Koordinat GPS belum tersedia (pastikan GPS menyala)"
             }
+    }
+
+    private fun tampilkanLokasiUser(location: Location) {
+        currentLat = location.latitude
+        currentLng = location.longitude
+        val userPoint = GeoPoint(currentLat, currentLng)
+
+        if (markerUser == null) {
+            markerUser = Marker(b.mapView).apply {
+                title = "Posisi Saya (GPS)"
+                snippet = "Akurasi: ${location.accuracy} meter"
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+            }
+            b.mapView.overlays.add(markerUser)
         }
+
+        markerUser?.position = userPoint
+        b.mapView.controller.animateTo(userPoint)
+        b.mapView.controller.setZoom(16.5)
+        b.mapView.invalidate()
+
+        val jarakMeter = location.distanceTo(Location("outlet").apply {
+            latitude = outletPoint.latitude
+            longitude = outletPoint.longitude
+        })
+        val strJarak = if (jarakMeter >= 1000) "%.2f km".format(jarakMeter / 1000) else "${jarakMeter.toInt()} meter"
+        b.txJarakInfo.text = "GPS Aktif: %.5f, %.5f | Jarak lurus: $strJarak".format(currentLat, currentLng)
     }
 
     override fun onResume() {
