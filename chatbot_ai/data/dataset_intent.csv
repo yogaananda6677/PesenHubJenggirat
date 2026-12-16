@@ -1,0 +1,211 @@
+text,intent
+"ada menu apa saja di jenggirat?",tanya_menu
+"daftar harga martabak telur berapa ya?",tanya_menu
+"terbul 2 toping biasa harganya brp?",tanya_menu
+"es teh manis jumbo ada gak?",tanya_menu
+"menu terang bulan apa aja yang tersedia?",tanya_menu
+"harga martabak mozarella berapa kak?",tanya_menu
+"topping tambahannya ada apa saja ya?",tanya_menu
+"martabak daging sapi spesial harganya brp?",tanya_menu
+"berapa harga keju mozzarella tambahan?",tanya_menu
+"ada minuman apa aja di menu?",tanya_menu
+"daftar menu lengkap jenggirat dong",tanya_menu
+"terang bulan cut pizza all in one brp?",tanya_menu
+"martabak sosis jamur biasa berapaan?",tanya_menu
+"cek harga martabak ayam spesial kak",tanya_menu
+"toping sambal uleg super pedas nambah brp?",tanya_menu
+"terbul 1 toping besar harganya berapa?",tanya_menu
+"ada martabak daging sapi gak min?",tanya_menu
+"pilihan topping manis apa aja?",tanya_menu
+"list menu martabak dan terbul hari ini",tanya_menu
+"harga paling murah menu apa ya?",tanya_menu
+"martabak telor daging ayam biasa brp?",tanya_menu
+"jual minuman selain es teh gak?",tanya_menu
+"topping daging sapi nambah berapa rupiah?",tanya_menu
+"terang bulan 1 toping biasa brp min?",tanya_menu
+"katalog menu yang ready sekarang apa aja?",tanya_menu
+"berapa harga ekstra coklat meses untuk terang bulan?",tanya_menu
+"martabak telur isian jamur tiram ada?",tanya_menu
+"info harga lengkap terang bulan dan martabak",tanya_menu
+"apakah tersedia topping sosis sapi tambahan?",tanya_menu
+"berapa selisih harga martabak biasa dan spesial?",tanya_menu
+"menu kategori terang bulan ada varian apa saja?",tanya_menu
+"harga es teh manis jumbo berapaan ya?",tanya_menu
+"menu martabak telur apa aja yang masih tersedia?",tanya_menu
+"daftar topping martabak telur dan harganya dong",tanya_menu
+"berapa harga martabak daging ayam biasa?",tanya_menu
+"rekomendasi menu yang paling enak apa kak?",rekomendasi_menu
+"yang best seller di jenggirat apa ya?",rekomendasi_menu
+"bingung milih terang bulan buat keluarga enaknya apa?",rekomendasi_menu
+"rekomen martabak buat yang suka keju dong",rekomendasi_menu
+"menu favorit pelanggan di sini apa min?",rekomendasi_menu
+"kalau budget 30 ribuan dapat martabak apa ya?",rekomendasi_menu
+"saran menu buat dimakan rame rame dong",rekomendasi_menu
+"enaknya pesan terang bulan apa ya yang manis gurih?",rekomendasi_menu
+"rekomen martabak telur yang dagingnya banyak",rekomendasi_menu
+"budget 25 ribu enaknya beli apa kak?",rekomendasi_menu
+"yang paling laris martabak apa terang bulan?",rekomendasi_menu
+"kasih saran paket martabak plus minum dong",rekomendasi_menu
+"kalau suka pedas cocoknya pesan apa min?",rekomendasi_menu
+"terbul yang cocok buat anak anak apa ya?",rekomendasi_menu
+"rekomendasi menu hemat di bawah 25rb",rekomendasi_menu
+"mau martabak yg spesial enaknya pilih mana?",rekomendasi_menu
+"saran topping paling cocok buat terbul 2 toping",rekomendasi_menu
+"menu andalan jenggirat apa aja kak?",rekomendasi_menu
+"rekomen buat oleh oleh pacar enaknya apa?",rekomendasi_menu
+"kalau laper banget pilih martabak mana ya?",rekomendasi_menu
+"yang paling worth it harganya menu mana?",rekomendasi_menu
+"minta rekomendasi martabak daging dong min",rekomendasi_menu
+"terang bulan pizza cocok gak buat kumpul?",rekomendasi_menu
+"saranin menu manis yang toppingnya banyak",rekomendasi_menu
+"apa bedanya martabak biasa sama spesial enaknya pilih mana?",rekomendasi_menu
+"rekomendasi menu buat acara ulang tahun keluarga",rekomendasi_menu
+"yang paling gurih di menu martabak telur apa ya?",rekomendasi_menu
+"kalau bawa uang 50rb enaknya beli apa saja?",rekomendasi_menu
+"saran combo terang bulan dan minuman dong",rekomendasi_menu
+"rekomen menu malam minggu yang favorit apa?",rekomendasi_menu
+"bagusnya pilih martabak ayam atau sapi ya?",rekomendasi_menu
+"saranin terang bulan yang gak terlalu manis",rekomendasi_menu
+"menu unggulan paling dicari di kediri apa?",rekomendasi_menu
+"tolong pilihkan menu terbaik buat tamu rumah",rekomendasi_menu
+"enaknya tambah topping apa buat martabak telur?",rekomendasi_menu
+"pesanan saya ORD-WEB-DEMO01 sudah sampai mana?",cek_status_pesanan
+"cek status order ORD-WEB-DEMO02 dong kak",cek_status_pesanan
+"pesenan ku ORD-20261008-001 wis mateng durung?",cek_status_pesanan
+"tolong cekin pesanan nomor ORD-WEB-123456",cek_status_pesanan
+"orderan saya sudah siap diambil belum ya?",cek_status_pesanan
+"status pesanan saya masih dimasak atau sudah selesai?",cek_status_pesanan
+"cara lacak pesanan di web gimana ya?",cek_status_pesanan
+"ORD-WEB-DEMO01 apakah sudah ready diambil?",cek_status_pesanan
+"pesanan atas nama budi sudah jadi belum?",cek_status_pesanan
+"sudah berapa lama order ORD-WEB-99881 diproses?",cek_status_pesanan
+"cek antrean dapur pesanan saya dong min",cek_status_pesanan
+"kalau status PREPARING artinya lagi dimasak ya?",cek_status_pesanan
+"orderanku ORD-WEB-20261214-101 sudah beres blm?",cek_status_pesanan
+"berapa menit lagi pesanan saya matang?",cek_status_pesanan
+"apakah pesanan ORD-WEB-DEMO02 bisa diambil sekarang?",cek_status_pesanan
+"mau cek progres masakan nomor ORD-WEB-55443",cek_status_pesanan
+"gimana tau kalau martabaknya sudah siap pickup?",cek_status_pesanan
+"status PENDING di pesanan maksudnya apa kak?",cek_status_pesanan
+"order saya sudah berstatus READY artinya gimana?",cek_status_pesanan
+"cek nomor pesanan ORD-WEB-778899 ya admin",cek_status_pesanan
+"pesanan barusan masuk antrean belum ya?",cek_status_pesanan
+"lihat riwayat status order ORD-WEB-DEMO01",cek_status_pesanan
+"sudah selesai digoreng belum pesananku?",cek_status_pesanan
+"tracking pesanan pakai nomor order di mana?",cek_status_pesanan
+"cek status bayar dan masak order ORD-WEB-112233",cek_status_pesanan
+"ORD-WEB-332211 apakah sudah selesai dimasak?",cek_status_pesanan
+"tolong pantau status antrean order ORD-WEB-445566",cek_status_pesanan
+"pesanan dengan kode ORD-WEB-DEMO02 sudah beres?",cek_status_pesanan
+"status orderanku kok masih pending ya?",cek_status_pesanan
+"bagaimana cek status pembayaran qris pesanan saya?",cek_status_pesanan
+"apakah pesanan saya sudah masuk kds dapur?",cek_status_pesanan
+"cek estimasi siap ambil untuk order ORD-WEB-889900",cek_status_pesanan
+"kapan status pesanan berubah jadi ready?",cek_status_pesanan
+"kode order ORD-WEB-DEMO01 lagi di tahap apa?",cek_status_pesanan
+"lacak pesanan saya sekarang sudah jadi belum?",cek_status_pesanan
+"mau pesan terang bulan 2 toping biasa 1 dong",pesan_order
+"saya order martabak daging sapi spesial 1 sama es teh 2",pesan_order
+"pesen terbul cut pizza 1 dan martabak sosis biasa 1",pesan_order
+"mau beli martabak mozarella 1 pickup jam 8 malam",pesan_order
+"catat pesanan martabak ayam biasa 2 pakai sambal uleg",pesan_order
+"order es teh manis jumbo 3 sama terbul 1 toping besar 1",pesan_order
+"aku mau pesen martabak daging sapi biasa 1 ya kak",pesan_order
+"bungkusin terang bulan 1 toping biasa keju 2 porsi",pesan_order
+"mau checkout pesanan martabak jamur spesial 1 bayar qris",pesan_order
+"order terbul 2 toping coklat keju 1 ambil langsung",pesan_order
+"pesan martabak ayam spesial 1 tanpa sambal ya",pesan_order
+"tolong buatkan pesanan 1 martabak mozarella dan 1 es teh",pesan_order
+"saya mau pesan 2 terbul 1 toping biasa bayar tunai",pesan_order
+"beli martabak sosis jamur spesial 1 tambah keju mozzarella",pesan_order
+"order 1 terang bulan pizza all in one untuk jam 19.30",pesan_order
+"mau pesan buat diambil sendiri nanti sore bisa?",pesan_order
+"gimana cara pesan martabak lewat web pesenhub?",pesan_order
+"bisa bayar pakai qris atau tunai di tempat gak?",pesan_order
+"pesen terbul 2 toping biasa 2 kotak ya min",pesan_order
+"saya ingin memesan martabak sapi spesial 1 porsi",pesan_order
+"checkout martabak ayam biasa 1 dan es teh manis 1",pesan_order
+"metode pembayarannya tersedia apa saja kak?",pesan_order
+"kalau pesan di web ngambilnya nunggu berapa menit?",pesan_order
+"mau nambah pesanan es teh manis jumbo 2 lagi",pesan_order
+"pesan terang bulan 1 toping besar topping coklat meses 1",pesan_order
+"saya mau beli 1 martabak daging sapi spesial dan 1 es teh",pesan_order
+"tolong catatkan order 2 terang bulan 2 toping biasa",pesan_order
+"mau pesan ambil jam 20.00 bayar pakai qris",pesan_order
+"order 1 martabak sosis jamur biasa tambah sambal uleg",pesan_order
+"pesan 3 es teh manis jumbo untuk pickup sekarang",pesan_order
+"langkah cara checkout pesanan di pesenhub gimana?",pesan_order
+"saya beli martabak ayam spesial 2 porsi bungkus",pesan_order
+"mau order terang bulan pizza 1 kotak bayar tunai di kasir",pesan_order
+"pesen 1 martabak mozarella dan 2 es teh manis jumbo",pesan_order
+"bisa pesan dulu lewat web terus ambil langsung di kasir?",pesan_order
+"alamat outlet jenggirat kediri di mana ya?",info_outlet
+"jam buka martabak jenggirat dari jam berapa sampai jam berapa?",info_outlet
+"lokasi tokonya deket katang ngasem ya kak?",info_outlet
+"hari ini outlet buka gak min?",info_outlet
+"bisa minta nomor wa atau telepon outlet jenggirat?",info_outlet
+"share loc atau peta jalan ke jenggirat dong",info_outlet
+"tutupnya jam berapa malam ya?",info_outlet
+"apakah outlet sudah buka jam 4 sore?",info_outlet
+"jenggirat kediri letaknya sebelah mana?",info_outlet
+"bisa dine in atau cuma pickup takeaway aja?",info_outlet
+"info jam operasional selama weekend kak",info_outlet
+"nomor hp kasir yang bisa dihubungi berapa?",info_outlet
+"outlet jenggirat ada di jl erlangga ya?",info_outlet
+"jarak dari simpang lima gumul ke outlet jauh gak?",info_outlet
+"kalau datang jam 10 malam masih buka?",info_outlet
+"cabang jenggirat ada di mana saja di kediri?",info_outlet
+"apakah bisa lihat peta outlet di aplikasi?",info_outlet
+"alamat lengkap untuk pickup pesanan di mana?",info_outlet
+"buka mulai sore jam 16.00 wib ya min?",info_outlet
+"parkiran di outlet jenggirat luas gak?",info_outlet
+"outlet buka sampai jam 23.00 kan ya?",info_outlet
+"kontak resmi pesenhub jenggirat berapa kak?",info_outlet
+"apakah hari libur nasional tetap buka?",info_outlet
+"lokasi persis martabak terang bulan jenggirat mana?",info_outlet
+"bisa pesan antar atau harus ambil di outlet?",info_outlet
+"jadwal buka toko tiap hari jam berapa?",info_outlet
+"outletnya dekat kantor pemkab kediri di katang?",info_outlet
+"koordinat maps outlet jenggirat sebelah mana?",info_outlet
+"kalau malam minggu tutup jam 11 malam ya?",info_outlet
+"di mana titik lokasi penjemputan pesanan?",info_outlet
+"ada kontak whatsapp outlet jenggirat kediri?",info_outlet
+"jam operasional hari minggu buka jam berapa?",info_outlet
+"apakah outlet jenggirat ada di kecamatan ngasem?",info_outlet
+"minta alamat lengkap jalan erlangga katang dong",info_outlet
+"terakhir terima orderan sebelum tutup jam berapa?",info_outlet
+"martabaknya terlalu asin dan agak gosong kemarin",keluhan_sentimen
+"pelayanannya lama banget nunggu hampir sejam",keluhan_sentimen
+"mantap banget terang bulannya lembut dan topping melimpah",keluhan_sentimen
+"kecewa pesanan saya kurang es teh 1 padahal sudah bayar",keluhan_sentimen
+"enak poll martabak mozarellanya nagih banget",keluhan_sentimen
+"kasirnya ramah dan pesanan cepat selesai terima kasih",keluhan_sentimen
+"kenapa pesanan saya belum diproses padahal sudah 30 menit?",keluhan_sentimen
+"sambalnya kurang pedas dan martabaknya dingin pas diterima",keluhan_sentimen
+"puas banget pesan lewat web gak perlu antre lama",keluhan_sentimen
+"tolong perbaiki kemasan kotak terang bulannya agak penyok",keluhan_sentimen
+"toping kejunya dikit banget gak sesuai ekspektasi",keluhan_sentimen
+"rekomended banget jenggirat kediri rasanya juara",keluhan_sentimen
+"aplikasi webnya gampang dipakai dan barcode pickupnya jelas",keluhan_sentimen
+"agak kecewa karena daging sapinya terasa kurang matang",keluhan_sentimen
+"terima kasih kak martabaknya masih hangat dan renyah",keluhan_sentimen
+"antreannya numpuk dan nomor panggilannya kurang jelas",keluhan_sentimen
+"rasa coklat meses sama kejunya pas gak bikin eneg",keluhan_sentimen
+"parah sih nunggu lama tapi ternyata orderan belum masuk",keluhan_sentimen
+"mantab min lanjutkan kualitas martabaknya sangat oke",keluhan_sentimen
+"minuman es tehnya kurang manis dan es batunya dikit",keluhan_sentimen
+"bagus sekali sistem pesan pickupnya sangat membantu",keluhan_sentimen
+"kok harga di web sama di kasir beda ya mohon dicek",keluhan_sentimen
+"suka banget sama kulit martabak telurnya yang renyah",keluhan_sentimen
+"kecewa berat topping keju mozzarella lupa gak dikasih",keluhan_sentimen
+"pelayanan cepat bersih dan rasanya konsisten enak",keluhan_sentimen
+"kulit martabaknya agak keras tidak serenyah biasanya",keluhan_sentimen
+"terang bulannya wangi mentega dan bersarang sempurna suka sekali",keluhan_sentimen
+"kecewa karena sambal ulegnya tidak dimasukkan ke bungkus",keluhan_sentimen
+"pelayanan sangat memuaskan dan tepat waktu sesuai estimasi",keluhan_sentimen
+"adonan terbul kemarin terasa terlalu manis dan bantat",keluhan_sentimen
+"keren banget ada qr code pickup jadi tidak tertukar",keluhan_sentimen
+"sangat kecewa nunggu lama tapi kasir kurang informatif",keluhan_sentimen
+"juara rasanya porsi spesial daging sapinya benar benar tebal",keluhan_sentimen
+"tolong tingkatkan kebersihan area tunggu pelanggan",keluhan_sentimen
+"terima kasih pesanannya lengkap hangat dan mantap rasanya",keluhan_sentimen

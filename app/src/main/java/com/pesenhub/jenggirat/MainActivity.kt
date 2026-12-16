@@ -436,6 +436,11 @@ class MainActivity : AppCompatActivity() {
                 startActivity(intent)
                 true
             }
+            R.id.action_chatbot_ai -> {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.chatbot_web_url)))
+                startActivity(intent)
+                true
+            }
             R.id.action_qr_scan -> {
                 val intent = Intent(this, QRScanActivity::class.java)
                 startActivity(intent)

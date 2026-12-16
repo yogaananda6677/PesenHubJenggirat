@@ -65,6 +65,15 @@
                     $activeOrderNumber = session('last_order_number') ?? (is_array(session('customer_orders')) && count(session('customer_orders')) > 0 ? end(session('customer_orders')) : null);
                 @endphp
 
+                <!-- Tombol Asisten Chatbot AI (Flask Web) -->
+                <a href="{{ config('services.chatbot.url') }}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="text-xs bg-orange-50 hover:bg-orange-100 text-primary border border-orange-200 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1"
+                   title="Buka Asisten Chatbot AI (Flask Web)">
+                    <span>🤖</span>
+                    <span class="hidden sm:inline">Tanya AI</span>
+                </a>
+
                 <!-- Tombol Peta Lokasi Outlet -->
                 <a href="{{ route('outlet.location') }}" 
                    class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1"

@@ -1,0 +1,213 @@
+{
+  "dataset": {
+    "path": "data/dataset_intent.csv",
+    "total_samples": 210,
+    "train_samples": 168,
+    "test_samples": 42,
+    "class_distribution": {
+      "tanya_menu": 35,
+      "rekomendasi_menu": 35,
+      "cek_status_pesanan": 35,
+      "pesan_order": 35,
+      "info_outlet": 35,
+      "keluhan_sentimen": 35
+    }
+  },
+  "metrics_holdout_20_percent": {
+    "accuracy": 0.881,
+    "precision_macro": 0.9028,
+    "recall_macro": 0.881,
+    "f1_macro": 0.8827,
+    "precision_weighted": 0.9028,
+    "recall_weighted": 0.881,
+    "f1_weighted": 0.8827,
+    "per_class": {
+      "cek_status_pesanan": {
+        "precision": 0.875,
+        "recall": 1.0,
+        "f1-score": 0.9333333333333333,
+        "support": 7.0
+      },
+      "info_outlet": {
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "f1-score": 0.9230769230769231,
+        "support": 7.0
+      },
+      "keluhan_sentimen": {
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "f1-score": 0.9230769230769231,
+        "support": 7.0
+      },
+      "pesan_order": {
+        "precision": 0.875,
+        "recall": 1.0,
+        "f1-score": 0.9333333333333333,
+        "support": 7.0
+      },
+      "rekomendasi_menu": {
+        "precision": 1.0,
+        "recall": 0.7142857142857143,
+        "f1-score": 0.8333333333333334,
+        "support": 7.0
+      },
+      "tanya_menu": {
+        "precision": 0.6666666666666666,
+        "recall": 0.8571428571428571,
+        "f1-score": 0.75,
+        "support": 7.0
+      },
+      "accuracy": 0.8809523809523809,
+      "macro avg": {
+        "precision": 0.9027777777777778,
+        "recall": 0.8809523809523809,
+        "f1-score": 0.8826923076923077,
+        "support": 42.0
+      },
+      "weighted avg": {
+        "precision": 0.9027777777777777,
+        "recall": 0.8809523809523809,
+        "f1-score": 0.8826923076923078,
+        "support": 42.0
+      }
+    },
+    "labels": [
+      "cek_status_pesanan",
+      "info_outlet",
+      "keluhan_sentimen",
+      "pesan_order",
+      "rekomendasi_menu",
+      "tanya_menu"
+    ],
+    "confusion_matrix": [
+      [
+        7,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        6,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        7,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        5,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        6
+      ]
+    ]
+  },
+  "unseen_new_text_tests": {
+    "total": 6,
+    "correct": 6,
+    "accuracy": 1.0,
+    "cases": [
+      {
+        "raw_text": "bang terbul 2 toping yg keju coklat brp ya?",
+        "preprocessed_text": "terang bulan 2 topping keju coklat berapa",
+        "expected_intent": "tanya_menu",
+        "predicted_intent": "tanya_menu",
+        "confidence": 0.3569,
+        "entities": {
+          "order_number": null,
+          "budget": null
+        },
+        "match": true
+      },
+      {
+        "raw_text": "kalau dana mepet 25rb mending ambil martabak apa kak?",
+        "preprocessed_text": "kalau dana mepet 25rb mending ambil martabak apa",
+        "expected_intent": "rekomendasi_menu",
+        "predicted_intent": "rekomendasi_menu",
+        "confidence": 0.4527,
+        "entities": {
+          "order_number": null,
+          "budget": 25000
+        },
+        "match": true
+      },
+      {
+        "raw_text": "min pesenanku ORD-WEB-DEMO01 wis mateng durung?",
+        "preprocessed_text": "pesanan ord-web-demo01 sudah mateng belum",
+        "expected_intent": "cek_status_pesanan",
+        "predicted_intent": "cek_status_pesanan",
+        "confidence": 0.805,
+        "entities": {
+          "order_number": "ORD-WEB-DEMO01",
+          "budget": null
+        },
+        "match": true
+      },
+      {
+        "raw_text": "saya mau order martabak mozarella 1 sama es teh 2 ambil nanti sore",
+        "preprocessed_text": "mau order martabak mozzarella 1 es teh 2 ambil nanti sore",
+        "expected_intent": "pesan_order",
+        "predicted_intent": "pesan_order",
+        "confidence": 0.6259,
+        "entities": {
+          "order_number": null,
+          "budget": null
+        },
+        "match": true
+      },
+      {
+        "raw_text": "outlet jenggirat katang ngasem tutup jam brp malam?",
+        "preprocessed_text": "outlet jenggirat katang ngasem tutup jam berapa malam",
+        "expected_intent": "info_outlet",
+        "predicted_intent": "info_outlet",
+        "confidence": 0.8359,
+        "entities": {
+          "order_number": null,
+          "budget": null
+        },
+        "match": true
+      },
+      {
+        "raw_text": "martabaknya enak renyah tapi tadi antreannya agak lama dikit",
+        "preprocessed_text": "martabaknya enak renyah tapi tadi antreannya agak lama dikit",
+        "expected_intent": "keluhan_sentimen",
+        "predicted_intent": "keluhan_sentimen",
+        "confidence": 0.5586,
+        "entities": {
+          "order_number": null,
+          "budget": null
+        },
+        "match": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "outlet": {
+    "name": "Jenggirat Kediri",
+    "fullName": "Martabak & Terang Bulan Jenggirat Kediri",
+    "address": "Jl. Erlangga (Katang), Kec. Ngasem, Kab. Kediri, Jawa Timur 64182",
+    "latitude": -7.811504,
+    "longitude": 112.05047,
+    "hours": "16.00 - 23.00 WIB",
+    "phone": "0812-3456-7890",
+    "paymentMethods": ["Tunai di Outlet", "QRIS Langsung"]
+  },
+  "menus": [
+    {
+      "sku": "MRT-001",
+      "name": "Martabak Sosis/Jamur Biasa",
+      "category": "Martabak Telur",
+      "description": "Kulit renyah gurih dengan isian telur & sosis/jamur pilihan",
+      "price": 20000,
+      "available": true
+    },
+    {
+      "sku": "MRT-002",
+      "name": "Martabak Sosis/Jamur Spesial",
+      "category": "Martabak Telur",
+      "description": "Porsi spesial telur lebih tebal dengan isian sosis/jamur melimpah",
+      "price": 30000,
+      "available": true
+    },
+    {
+      "sku": "MRT-003",
+      "name": "Martabak Daging Ayam Biasa",
+      "category": "Martabak Telur",
+      "description": "Daging ayam cincang gurih dipadu telur bebek berkualitas",
+      "price": 25000,
+      "available": true
+    },
+    {
+      "sku": "MRT-004",
+      "name": "Martabak Daging Ayam Spesial",
+      "category": "Martabak Telur",
+      "description": "Daging ayam spesial porsi besar dengan aroma rempah harum",
+      "price": 35000,
+      "available": true
+    },
+    {
+      "sku": "MRT-005",
+      "name": "Martabak Daging Sapi Biasa",
+      "category": "Martabak Telur",
+      "description": "Daging sapi cincang lezat pilihan favorit pelanggan setia",
+      "price": 30000,
+      "available": true
+    },
+    {
+      "sku": "MRT-006",
+      "name": "Martabak Daging Sapi Spesial",
+      "category": "Martabak Telur",
+      "description": "Daging sapi spesial berlimpah dengan bumbu racikan khas Jenggirat",
+      "price": 40000,
+      "available": true
+    },
+    {
+      "sku": "MRT-007",
+      "name": "Martabak Mozarella 1 Isian",
+      "category": "Martabak Telur",
+      "description": "Martabak telur gurih dibalut lelehan keju mozzarella molor nikmat",
+      "price": 50000,
+      "available": true
+    },
+    {
+      "sku": "TRB-001",
+      "name": "Terang Bulan 1 Toping Biasa",
+      "category": "Terang Bulan",
+      "description": "Adonan lembut bersarang mentega manis wangi dengan 1 pilihan topping",
+      "price": 18000,
+      "available": true
+    },
+    {
+      "sku": "TRB-002",
+      "name": "Terang Bulan 1 Toping Besar",
+      "category": "Terang Bulan",
+      "description": "Porsi besar tebal pas dinikmati bersama keluarga tercinta",
+      "price": 25000,
+      "available": true
+    },
+    {
+      "sku": "TRB-003",
+      "name": "Terang Bulan 2 Toping Biasa",
+      "category": "Terang Bulan",
+      "description": "Kombinasi 2 topping lezat (Keju + Meses Coklat / Kacang)",
+      "price": 23000,
+      "available": true
+    },
+    {
+      "sku": "TRB-004",
+      "name": "Terang Bulan Cut Pizza All In One",
+      "category": "Terang Bulan",
+      "description": "Potongan pizza aneka topping warna-warni premium lezat melimpah",
+      "price": 45000,
+      "available": true
+    },
+    {
+      "sku": "MNM-001",
+      "name": "Es Teh Manis Jumbo",
+      "category": "Minuman",
+      "description": "Teh melati wangi segar dingin ukuran jumbo penyejuk dahaga",
+      "price": 5000,
+      "available": true
+    }
+  ],
+  "toppings": [
+    {"name": "Keju Mozzarella", "price": 15000},
+    {"name": "Daging Sapi", "price": 7000},
+    {"name": "Daging Ayam", "price": 5000},
+    {"name": "Jamur Tiram", "price": 5000},
+    {"name": "Sosis Sapi", "price": 5000},
+    {"name": "Coklat Meses", "price": 4000},
+    {"name": "Sambal Uleg Super Pedas", "price": 4000}
+  ],
+  "demo_orders": {
+    "ORD-WEB-DEMO01": {
+      "orderNumber": "ORD-WEB-DEMO01",
+      "customerName": "Budi Santoso",
+      "status": "PREPARING",
+      "paymentMethod": "QRIS Langsung",
+      "paymentStatus": "PAID",
+      "pickupTime": "19.30 WIB",
+      "total": 45000,
+      "detailItem": "1x Terang Bulan Cut Pizza All In One - Rp 45.000"
+    },
+    "ORD-WEB-DEMO02": {
+      "orderNumber": "ORD-WEB-DEMO02",
+      "customerName": "Siti Aminah",
+      "status": "READY",
+      "paymentMethod": "Tunai di Outlet",
+      "paymentStatus": "UNPAID",
+      "pickupTime": "Langsung (15-20 mnt)",
+      "total": 35000,
+      "detailItem": "1x Martabak Daging Ayam Spesial - Rp 35.000"
+    }
+  }
+}

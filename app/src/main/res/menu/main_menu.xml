@@ -15,6 +15,10 @@
         android:title="Peta Lokasi Outlet"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_chatbot_ai"
+        android:title="Asisten AI Chatbot (Web)"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_qr_scan"
         android:title="Scan QR Pengambilan"
         app:showAsAction="never" />

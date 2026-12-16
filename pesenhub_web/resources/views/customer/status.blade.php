@@ -165,7 +165,13 @@
             @endif
         </div>
 
-        <div class="text-center pt-2">
+        <div class="text-center pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="{{ config('services.chatbot.url') }}/?q={{ urlencode('Cek status pesanan ' . $order->order_number) }}"
+               target="_blank" rel="noopener noreferrer"
+               class="text-xs bg-orange-50 hover:bg-orange-100 text-primary border border-orange-200 px-3.5 py-2 rounded-xl font-bold transition inline-flex items-center gap-1.5">
+                <span>🤖</span>
+                <span>Tanya Status ke Chatbot AI</span>
+            </a>
             <a href="{{ route('order.menu') }}" class="text-xs text-slate-500 hover:text-primary font-semibold underline">
                 ← Kembali ke Halaman Menu
             </a>
